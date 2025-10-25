@@ -25,19 +25,19 @@ const FashionThatCares = () => {
   ];
 
   return (
-    <section className="relative w-full px-8 bg-white overflow-hidden">
+    <section className="relative px-8 w-full bg-gradient-to-br from-green-50 to-white overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Background image */}
         <img 
-          src="../../../public/assets/user/homePage/Background.svg" 
+          src="/assets/user/homePage/Background.svg" 
           alt="Background" 
           className="absolute inset-0 w-full h-full object-cover opacity-90"
         />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 px-6 py-16 space-y-12 md:space-y-14">
+      <div className="relative z-10 px-6 pt-16 pb-1 space-y-12 md:space-y-14">
         {/* Header Section */}
         <div className="text-left">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight mb-4 md:mb-6">
@@ -76,7 +76,7 @@ const FashionThatCares = () => {
 
         {/* Bottom Paragraph */}
         <div className="text-center">
-          <p className="text-lg md:text-xl text-gray-700 leading-relaxed max-w-5xl mx-auto">
+          <p className="text-lg md:text-xl  text-gray-700 leading-relaxed max-w-5xl mx-auto">
             Sustainability, sealed. Plastic-free, recyclable, and responsibly sourced - Maahi delivers fashion in planet-friendly style. Our packaging is 100% recyclable, plastic-free, and made for a greener tomorrow.
           </p>
         </div>

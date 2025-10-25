@@ -327,7 +327,8 @@ const ViewAllPage = () => {
         const transformedProducts = items.map(item => ({
           id: item._id,
           name: item.name,
-          image: item.image,
+          primaryImage: item.primaryImage || item.image,
+          secondaryImage: item.secondaryImage,
           price: `₹${item.discountedPrice || item.MRP}`,
           originalPrice: `₹${item.MRP}`,
           discount: item.discountPercentage > 0 ? `${item.discountPercentage}% OFF` : '',
@@ -624,7 +625,8 @@ const ViewAllPage = () => {
         const transformedProducts = items.map(item => ({
           id: item._id,
           name: item.name,
-          image: item.image,
+          primaryImage: item.primaryImage || item.image,
+          secondaryImage: item.secondaryImage,
           price: `₹${item.discountedPrice || item.MRP}`,
           originalPrice: `₹${item.MRP}`,
           discount: item.discountPercentage > 0 ? `${item.discountPercentage}% OFF` : '',
@@ -706,7 +708,7 @@ const ViewAllPage = () => {
               {sectionData?.title || "All Products"}
             </h1>
             {sectionData?.subtitle && (
-              <p className="text-lg text-gray-700 mt-2">
+              <p className="text-lg text-gray-700 mt-2 pb-3 border-b border-gray-200">
                 {sectionData.subtitle}
               </p>
             )}
@@ -773,7 +775,7 @@ const ViewAllPage = () => {
             {/* Second row with "Showing X products" and active filters */}
             <div className="flex flex-wrap items-center gap-4 mb-3">
               <span className="text-sm text-gray-600">
-                Showing {filteredProducts.length} products
+                Showing <span className="font-bold text-black">{filteredProducts.length} products</span> 
               </span>
               
               {/* Active Filters */}
@@ -843,7 +845,9 @@ const ViewAllPage = () => {
                   <ProductCard
                     key={product.id}
                     id={product.id}
-                    image={product.image}
+                    image={product.primaryImage || product.image}
+                    primaryImage={product.primaryImage}
+                    secondaryImage={product.secondaryImage}
                     name={product.name}
                     category={product.category}
                     price={product.price}
@@ -855,7 +859,7 @@ const ViewAllPage = () => {
                     onWishlistToggle={() => handleWishlistToggle({ 
                       id: product.id, 
                       color: product.color || 'default',
-                      image: product.image, 
+                      image: product.primaryImage || product.image, 
                       name: product.name, 
                       category: product.category, 
                       price: product.price, 

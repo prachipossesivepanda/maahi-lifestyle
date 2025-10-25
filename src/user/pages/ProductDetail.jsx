@@ -17,13 +17,27 @@ import { itemDetailsApi } from "../services/itemDetailsApi";
 import { couponApi } from "../services/couponApi";
 
 const Rating = ({ value = 4.5, count = 121, reviews = 59 }) => {
-	const stars = Array.from({ length: 5 }).map((_, i) => (
-		<Star key={i} className={`w-4 h-4 ${i < Math.floor(value) ? 'fill-orange-500 text-orange-500' : i < value ? 'fill-orange-500 text-orange-500' : 'text-gray-300'}`} />
-	));
+	const stars = Array.from({ length: 5 }).map((_, i) => {
+		const isFilled = i < Math.floor(value);
+		const isHalfFilled = i === Math.floor(value) && value % 1 !== 0;
+		
+		return (
+			<Star 
+				key={i} 
+				className={`w-4 h-4 ${
+					isFilled || isHalfFilled 
+						? 'fill-[#D2691E] text-[#D2691E]' 
+						: 'text-gray-300'
+				}`} 
+			/>
+		);
+	});
+	
 	return (
-		<div className="flex items-center gap-2">
+		<div className="flex items-center gap-3">
+			<span className="text-lg font-semibold text-gray-800">{value}</span>
 			<div className="flex items-center">{stars}</div>
-			<span className="text-sm text-gray-600">{value} ({count} Ratings | {reviews} Reviews)</span>
+			<span className="text-sm text-gray-600">{count} Ratings | {reviews} Reviews</span>
 		</div>
 	);
 };
@@ -503,6 +517,15 @@ const ProductDetail = () => {
 
 	return (
 		<Layout>
+			<style>
+				{`
+					@keyframes gradientMove {
+						0% { background-position: 0% 50%; }
+						50% { background-position: 100% 50%; }
+						100% { background-position: 0% 50%; }
+					}
+				`}
+			</style>
 			<div className="pt-24 bg-white min-h-screen">
 				<div className="container mx-auto px-6">
 					<Breadcrumbs trail={breadcrumb} />
@@ -528,8 +551,19 @@ const ProductDetail = () => {
 						<div className="flex flex-col space-y-6">
 							{/* Product Title & Category */}
 							<div>
-								<h1 className="text-3xl font-bold text-gray-900">{currentProduct.name || 'Olive Unisex Oversized Hoodie'}</h1>
+								<h1 className="text-3xl font-light text-gray-900">{currentProduct.name || 'Olive Unisex Oversized Hoodie'}</h1>
 								<p className="text-gray-600 mt-1">Winter collections</p>
+								
+								{/* Image content section */}
+								<div className="mt-4 p-4 rounded-lg" style={{backgroundColor: '#D2691E1A'}}>
+									<div className="flex items-center gap-3 mb-2">
+										<img src="/assets/user/maahiMoments.png" alt="MAAHI Moments" className="w-6 h-6" />
+										<h3 className="font-semibold text-gray-800 text-lg">MAAHI Moments</h3>
+									</div>
+									<div className="">
+										<p className="text-gray-600 text-sm">Perfect for a sun-drenched brunch, a stroll through an artisanal market, or a casual day out with friends.</p>
+									</div>
+								</div>
 							</div>
 
 							{/* Rating + counts */}
@@ -540,9 +574,10 @@ const ProductDetail = () => {
 							{/* Price block */}
 							<div>
 								<div className="flex items-baseline gap-3">
+									<span className="text-sm text-gray-500">MRP</span>
+									<span className="text-sm text-gray-500 line-through">{currentProduct.originalPrice || currentProduct.MRP || '₹1499.00'}</span>
 									<span className="text-2xl font-bold text-gray-900">₹{currentPrice.toFixed(2)}</span>
-									<span className="text-sm text-gray-500 line-through">MRP {currentProduct.originalPrice || currentProduct.MRP || '₹1499.00'}</span>
-									<span className="text-sm text-orange-500">({currentProduct.discount || currentProduct.discountPercentage || '33% Off'})</span>
+									<span className="text-sm text-[#D2691E]">({currentProduct.discount || currentProduct.discountPercentage || '33% Off'})</span>
 								</div>
 								
 								{/* Coupon discount display */}
@@ -568,21 +603,24 @@ const ProductDetail = () => {
 								)}
 								
 								<div className="text-sm text-gray-700 mt-2">Fastest 2-3 days delivery to 100+ pincodes</div>
+								<div className="mt-3 border-t border-gray-300" style={{borderStyle: 'dashed', borderWidth: '1px 0 0 0'}}></div>
 							</div>
 
 							{/* Sizes */}
 							<div>
 								<div className="flex items-center justify-between mb-3">
 									<div className="text-sm font-medium text-gray-800">Select a size</div>
-									<button onClick={() => setIsSizeChartOpen(true)} className="text-sm text-orange-500 hover:underline">SIZE CHART</button>
+									<button onClick={() => setIsSizeChartOpen(true)} className="text-sm text-[#D2691E] hover:underline">SIZE CHART</button>
 								</div>
+
+
 								<div className="flex flex-wrap gap-2">
 									{availableSizes.map((s) => (
 										<button
 											key={s}
 											onClick={() => setSelectedSize(s)}
 											className={`w-12 h-10 rounded border text-sm font-medium transition-colors 
-											  ${selectedSize === s ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-gray-300 text-gray-800 hover:border-gray-500'}`}
+											  ${selectedSize === s ? 'bg-[#D2691E] border-[#D2691E] text-white' : 'bg-white border-gray-300 text-gray-800 hover:border-gray-500'}`}
 										>
 											{s}
 										</button>
@@ -592,7 +630,7 @@ const ProductDetail = () => {
 
 							{/* Pincode */}
 							<div>
-								<div className="text-sm font-medium text-gray-800 mb-2">Check Delivery at Your Pin</div>
+								<div className="text-sm font-medium text-gray-600 mb-2">Check Delivery at Your Pin</div>
 								<div className="flex items-center gap-2 w-full">
 									<input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="Enter Pincode" className="flex-1 border border-gray-300 rounded px-3 h-10 outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
 									<button onClick={onCheckPincode} className="px-5 h-10 bg-gray-200 text-gray-900 rounded hover:bg-gray-300 transition-colors">CHECK</button>
@@ -601,7 +639,7 @@ const ProductDetail = () => {
 							</div>
 
 							{/* Coupon Section */}
-							<div>
+							{/* <div>
 								<div className="flex items-center justify-between mb-2">
 									<div className="text-sm font-medium text-gray-800">Have a coupon code?</div>
 									<button 
@@ -638,8 +676,7 @@ const ProductDetail = () => {
 										</button>
 									</div>
 									
-									{/* Test coupons info */}
-									<div className="mt-2 text-xs text-gray-600">
+ 									<div className="mt-2 text-xs text-gray-600">
 										💡 Test coupons: <strong>SAVE10</strong> (10% off, min ₹1000), <strong>MAAHI2025</strong>, <strong>WELCOME10</strong>
 									</div>
 									
@@ -650,7 +687,7 @@ const ProductDetail = () => {
 									)}
 								</div>
 							)}
-							</div>
+							</div> */}
 
 							{/* Total Price Display */}
 							{qty > 1 && (
@@ -681,7 +718,8 @@ const ProductDetail = () => {
 											return;
 										}
 										
-										navigate('/try-before', {
+										// Navigate to TBYB flow with product data
+										navigate('/tbyb', {
 											state: {
 												product: {
 													name: currentProduct.name || 'Olive Oversized Hoodie',
@@ -689,11 +727,29 @@ const ProductDetail = () => {
 													originalPrice: currentProduct.originalPrice || currentProduct.MRP || '₹1499.00',
 													discountText: currentProduct.discount || currentProduct.discountPercentage || '33% off',
 													thumb: activeImg || images?.[0],
+													image: activeImg || images?.[0],
+													id: currentProduct.id || currentProduct._id,
+													category: currentProduct.category || 'Hoodies',
+													selectedColor: selectedColor?.id || 'default',
+													selectedSize: selectedSize
 												},
 											},
 										});
 									}}
-									className="w-full h-12 bg-gradient-to-r from-[#8B4513] to-[#D2691E] text-white font-bold text-sm uppercase tracking-wide rounded-lg flex items-center justify-center gap-2 hover:from-[#7A3E0F] hover:to-[#B85A1A] transition-all duration-200"
+									className="w-full h-12 text-white font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2 transition-all duration-200 relative overflow-hidden"
+									style={{
+										background: 'linear-gradient(90deg, #1A1A1A 0%, #D2691E 50%, #1A1A1A 100%)',
+										backgroundSize: '200% 100%',
+										animation: 'gradientMove 6s ease-in-out infinite'
+									}}
+									onMouseEnter={(e) => {
+										e.target.style.background = '#D2691E';
+										e.target.style.animation = 'none';
+									}}
+									onMouseLeave={(e) => {
+										e.target.style.background = 'linear-gradient(90deg, #1A1A1A 0%, #D2691E 50%, #1A1A1A 100%)';
+										e.target.style.animation = 'gradientMove 6s ease-in-out infinite';
+									}}
 								>
 									<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -705,13 +761,13 @@ const ProductDetail = () => {
 								<div className="mt-4 grid grid-cols-2 gap-3">
 									<button 
 										onClick={onAddToWishlist} 
-										className={`h-12 rounded border flex items-center justify-center gap-2 font-medium text-sm transition-colors ${
+										className={`h-12  border flex items-center justify-center gap-2 font-medium text-sm transition-colors ${
 											isInWishlist({ 
 												id: currentProduct.id || currentProduct._id, 
 												color: selectedColor?.id || 'default' 
 											}) 
 												? 'bg-red-500 text-white border-red-500' 
-												: 'bg-white border-black text-black hover:bg-gray-50'
+												: 'bg-white border-black text-black hover:bg-gray-50 hover:border-[#D2691E] hover:text-[#D2691E]'
 										}`}
 									>
 										<Heart className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} />
@@ -720,13 +776,19 @@ const ProductDetail = () => {
 									<button 
 											onClick={onAddToCart} 
 											disabled={!selectedSize} 
-											className={`h-12 rounded flex items-center justify-center gap-2 font-medium text-sm transition-colors ${
+											className={`h-12  flex items-center justify-center gap-2 font-medium text-sm transition-colors ${
 												!selectedSize 
 													? 'bg-gray-300 text-gray-600 cursor-not-allowed' 
-													: 'bg-black text-white hover:bg-gray-800'
+													: 'bg-black text-white hover:bg-[#D2691E]'
 											}`}
 									>
-										<ShoppingCart className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} />
+										<svg width="20" height="20" viewBox="0 0 27 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M26.6647 0L26.0548 2.27873H23.6662L23.0589 4.55493L22.5176 6.58047L21.8417 9.11239L21.303 11.1379L20.2205 15.189H4.46064L3.60938 13.1635H18.2207L18.7619 11.1379L19.3006 9.11239L19.9765 6.58047L20.5178 4.55493L21.1251 2.27873L21.7324 0H26.6647Z" fill="currentColor"/>
+											<path d="M0 4.55469H18.4534L17.9147 6.58023H0.851266L0 4.55469Z" fill="currentColor"/>
+											<path d="M1.91406 8.85938H17.2394L16.6981 10.8849H2.76279L1.91406 8.85938Z" fill="currentColor"/>
+											<path d="M9.56783 19.9978C10.5502 19.9978 11.3466 19.2043 11.3466 18.2255C11.3466 17.2466 10.5502 16.4531 9.56783 16.4531C8.58544 16.4531 7.78906 17.2466 7.78906 18.2255C7.78906 19.2043 8.58544 19.9978 9.56783 19.9978Z" fill="currentColor"/>
+											<path d="M14.9047 19.9978C15.8871 19.9978 16.6835 19.2043 16.6835 18.2255C16.6835 17.2466 15.8871 16.4531 14.9047 16.4531C13.9224 16.4531 13.126 17.2466 13.126 18.2255C13.126 19.2043 13.9224 19.9978 14.9047 19.9978Z" fill="currentColor"/>
+										</svg>
 										ADD TO CART
 									</button>
 								</div>

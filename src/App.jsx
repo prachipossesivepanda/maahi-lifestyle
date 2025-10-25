@@ -17,6 +17,18 @@ import Cart from './user/pages/Cart';
 import Payment from './user/pages/Payment';
 import OrderDetails from './user/pages/OrderDetails';
 import CancelOrder from './user/pages/CancelOrder';
+import OrderConfirmation from './user/pages/OrderConfirmation';
+
+// TBYB Components
+import TBYBApp from './user/pages/TBYB/index';
+import TBYB from './user/pages/TBYB/tbyb/tbyb';
+import Original from './user/pages/TBYB/original/original';
+import Creative from './user/pages/TBYB/creative/creative';
+import Escape from './user/pages/TBYB/Escape/escape';
+import AfterHours from './user/pages/TBYB/afterhours/After';
+import Unwind from './user/pages/TBYB/unwind/unwind';
+import Celebration from './user/pages/TBYB/celebration/celebration';
+import MaahiMoments from './user/pages/TBYB/MaahiMoments';
 
 // Wrapper component to force re-render when route changes
 const ViewAllPageWrapper = () => {
@@ -68,19 +80,7 @@ function App() {
         {/* Order confirmation route - Protected */}
         <Route path="/order-confirmation" element={
           <ProtectedRoute>
-            <div className="pt-24 bg-white min-h-screen flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-6xl mb-4">✅</div>
-                <h1 className="text-2xl font-bold text-gray-800 mb-2">Order Confirmed!</h1>
-                <p className="text-gray-600 mb-4">Your order has been placed successfully.</p>
-                <button 
-                  onClick={() => window.location.href = '/'}
-                  className="px-6 py-2 bg-orange-500 text-white rounded hover:bg-orange-600"
-                >
-                  Continue Shopping
-                </button>
-              </div>
-            </div>
+            <OrderConfirmation />
           </ProtectedRoute>
         } />
         
@@ -121,22 +121,52 @@ function App() {
           </ProtectedRoute>
         } />
         
-        {/* Additional Profile component routes */}
+        {/* TBYB Routes - Protected */}
         <Route path="/tbyb" element={
           <ProtectedRoute>
-            <div className="pt-24 bg-white min-h-screen flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-6xl mb-4">👗</div>
-                <h1 className="text-2xl font-bold text-gray-800 mb-2">Try Before You Buy</h1>
-                <p className="text-gray-600 mb-4">TBYB feature coming soon...</p>
-                <button 
-                  onClick={() => window.location.href = '/profile'}
-                  className="px-6 py-2 bg-orange-500 text-white rounded hover:bg-orange-600"
-                >
-                  Back to Profile
-                </button>
-              </div>
-            </div>
+            <TBYB />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/original" element={
+          <ProtectedRoute>
+            <Original />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/creative" element={
+          <ProtectedRoute>
+            <Creative />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/escape" element={
+          <ProtectedRoute>
+            <Escape />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/after-hours" element={
+          <ProtectedRoute>
+            <AfterHours />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/unwind" element={
+          <ProtectedRoute>
+            <Unwind />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/celebration" element={
+          <ProtectedRoute>
+            <Celebration />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/tbyb/moments" element={
+          <ProtectedRoute>
+            <MaahiMoments />
           </ProtectedRoute>
         } />
         

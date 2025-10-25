@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Heart } from "lucide-react";
 import { everydayProducts } from "../../../user/pages/homePage/data.js";
-import vector15 from "../../../../public/assets/user/homePage/Vector 15.svg";
+import vector15 from "../../../../public/assets/user/homePage/vector15.png";
 import vector16 from "../../../../public/assets/user/homePage/Vector 16.svg";
 import vector17 from "../../../../public/assets/user/homePage/Vector 17.svg";
 import vector23 from "../../../../public/assets/user/homePage/Vector 23.svg";
@@ -21,7 +21,8 @@ const SectionEveryday = ({ sectionData }) => {
     ? apiItems.map(item => ({
         id: item._id,
         name: item.name,
-        image: item.image,
+        primaryImage: item.primaryImage || item.image,
+        secondaryImage: item.secondaryImage,
         price: `₹${item.MRP}`,
         salePrice: `₹${item.discountedPrice || item.MRP}`,
         originalPrice: `₹${item.MRP}`,
@@ -135,16 +136,20 @@ const SectionEveryday = ({ sectionData }) => {
   };
 
   return (
-    <section className="relative py-24 bg-gradient-to-br from-[#fffaf5] to-white overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 opacity-25">
-        <img src={vector15} alt="" className="absolute -top-16 left-0 w-72 rotate-6" />
-        <img src={vector16} alt="" className="absolute top-6 right-10 w-96" />
-        <img src={vector17} alt="" className="absolute -bottom-24 right-1/4 w-80 -rotate-6" />
-        <img src={vector23} alt="" className="absolute -left-24 bottom-0 w-96" />
+    <section className="relative py-12 bg-gradient-to-br from-[#fffaf5] to-white overflow-hidden">
+      {/* Background vector - full width, no padding */}
+      <div className="absolute inset-0 pointer-events-none">
+        <img 
+          src={vector15} 
+          alt="" 
+          className="absolute top-0 left-0 w-full h-auto object-cover" 
+          style={{ zIndex: 1 }}
+        />
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
-        <div className="mb-10">
+        {/* Header section */}
+        <div className="relative ">
           <div className="flex items-start justify-between">
             <div className="max-w-2xl">
               <h2 className="text-3xl md:text-5xl font-serif text-gray-900">
@@ -153,45 +158,45 @@ const SectionEveryday = ({ sectionData }) => {
               <p className="mt-3 text-gray-600 max-w-3xl">
                 {sectionData?.description || 'From daily essentials to statement pieces, Maahi brings you styles for every moment and occasion'}
               </p>
-              {sectionData?.subtitle && (
+              {/* {sectionData?.subtitle && (
                 <p className="text-base text-gray-600 mt-2 font-medium">
                   {sectionData.subtitle}
                 </p>
-              )}
-              {sectionData?.campaign?.isActive && sectionData?.campaign?.name && (
+              )} */}
+              {/* {sectionData?.campaign?.isActive && sectionData?.campaign?.name && (
                 <div className="mt-3">
                   <span className="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
                     {sectionData.campaign.name}
                   </span>
                 </div>
-              )}
+              )} */}
             </div>
             <button 
               onClick={() => navigate('/view-all/Everydaytoevent')}
-              className="px-6 py-2 border border-gray-800 rounded bg-white text-gray-900 uppercase tracking-[0.2em] text-xs md:text-sm shadow-[inset_0_-2px_0_rgba(0,0,0,0.15)] hover:bg-gray-900 hover:text-white transition-all duration-300"
+              className="px-6 py-2 border border-gray-800 rounded bg-transparent text-gray-900 uppercase tracking-[0.2em] text-xs md:text-sm hover:bg-gray-900 hover:text-white transition-all duration-300"
             >
               VIEW ALL
             </button>
           </div>
+        </div>
 
-          <div className="mt-8 h-[46px] w-full flex items-center gap-10 px-[96px] text-gray-800 overflow-x-auto">
-            {subcategories.map((subcategory, index) => (
-              <button 
-                key={subcategory}
-                onClick={() => {
-                  console.log('🏷️ [Everydaytoevent] Switching to subcategory:', subcategory);
-                  setSelectedSubcategory(subcategory);
-                }}
-                className={`relative pb-2 text-sm md:text-base transition-colors whitespace-nowrap ${
-                  selectedSubcategory === subcategory 
-                    ? 'font-semibold border-b-[3px] border-[#e6a580] text-gray-900' 
-                    : 'text-gray-700 hover:text-gray-900 hover:border-b-2 hover:border-[#e6a580]'
-                }`}
-              >
-                {subcategory}
-              </button>
-            ))}
-          </div>
+        <div className="mt-8 h-[46px] w-full flex items-center gap-10 px-[96px] text-gray-800 overflow-x-auto">
+          {subcategories.map((subcategory, index) => (
+            <button 
+              key={subcategory}
+              onClick={() => {
+                console.log('🏷️ [Everydaytoevent] Switching to subcategory:', subcategory);
+                setSelectedSubcategory(subcategory);
+              }}
+              className={`relative pb-2 text-sm md:text-base transition-colors whitespace-nowrap ${
+                selectedSubcategory === subcategory 
+                  ? 'font-semibold border-b-[3px] border-[#e6a580] text-gray-900' 
+                  : 'text-gray-700 hover:text-gray-900 hover:border-b-2 hover:border-[#e6a580]'
+              }`}
+            >
+              {subcategory}
+            </button>
+          ))}
         </div>
 
         {/* Horizontal scroller */}
@@ -228,8 +233,8 @@ const SectionEveryday = ({ sectionData }) => {
           });
           
           return (
-            <div className="-mx-6 px-6">
-              <div className="flex gap-8 lg:gap-10 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
+            <div className="-mx-8 px-8">
+              <div className="flex gap-4 lg:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
                 {extended.map((item, idx) => (
                   <div
                     key={`${item.id}-${item.__dup}-${idx}`}
@@ -237,11 +242,26 @@ const SectionEveryday = ({ sectionData }) => {
                     onClick={() => handleCardClick(item)}
                   >
                     <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-gray-50">
-                      <img src={item.image} alt={`event-${idx + 1}`} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      {/* Primary Image - Always visible initially */}
+                      <img 
+                        src={item.primaryImage || item.image} 
+                        alt={`event-${idx + 1}`} 
+                        className="absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-110" 
+                      />
+                      
+                      {/* Secondary Image - Appears on hover with zoom effect */}
+                      {item.secondaryImage && (
+                        <img 
+                          src={item.secondaryImage} 
+                          alt={`${item.name} - Secondary view`} 
+                          className="absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out opacity-0 scale-110 group-hover:opacity-100 group-hover:scale-100" 
+                        />
+                      )}
+                      
                       <div className="absolute top-3 left-3 bg-black text-white text-[11px] px-3 py-1 rounded">ON SALE</div>
                       <button
                         className={`absolute top-3 right-3 p-2 transition-all duration-200 ${
-                          isInWishlist({ id: item.id, image: item.image })
+                          isInWishlist({ id: item.id, image: item.primaryImage || item.image })
                             ? 'text-red-500'
                             : 'text-gray-700 hover:text-red-500'
                         }`}
@@ -249,14 +269,14 @@ const SectionEveryday = ({ sectionData }) => {
                           e.preventDefault(); 
                           e.stopPropagation(); 
                           if (user) {
-                            toggle({ id: item.id, image: item.image, name: item.name, category: item.category, price: item.salePrice || item.price, originalPrice: item.originalPrice, discount: item.label, rating: item.rating });
+                            toggle({ id: item.id, image: item.primaryImage || item.image, name: item.name, category: item.category, price: item.salePrice || item.price, originalPrice: item.originalPrice, discount: item.label, rating: item.rating });
                           } else {
                             navigate('/login');
                           }
                         }}
                         aria-label="Toggle wishlist"
                       >
-                        <Heart className={`w-4 h-4 ${isInWishlist({ id: item.id, image: item.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: item.id, image: item.image }) ? 0 : 2} />
+                        <Heart className={`w-4 h-4 ${isInWishlist({ id: item.id, image: item.primaryImage || item.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: item.id, image: item.primaryImage || item.image }) ? 0 : 2} />
                       </button>
                     </div>
                     <div className="text-center mt-3 ">

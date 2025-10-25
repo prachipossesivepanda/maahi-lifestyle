@@ -8,6 +8,8 @@ import { Heart, Star } from "lucide-react";
 const ProductCard = ({
   id,
   image,
+  primaryImage,
+  secondaryImage,
   name,
   category,
   price,
@@ -126,12 +128,23 @@ const ProductCard = ({
     >
       {/* Image Container */}
       <div className="relative aspect-square overflow-hidden">
+        {/* Primary Image - Always visible initially */}
         <img
-          src={image}
+          src={primaryImage || image}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-110"
         />
+        
+        {/* Secondary Image - Appears on hover with zoom effect */}
+        {secondaryImage && (
+          <img
+            src={secondaryImage}
+            alt={`${name} - Secondary view`}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out opacity-0 scale-110 group-hover:opacity-100 group-hover:scale-100"
+          />
+        )}
         
         {/* Wishlist Button */}
         <button
@@ -153,26 +166,13 @@ const ProductCard = ({
           />
         </button>
         
-        {/* Authentication Required Tooltip */}
-        {!isAuthenticated && isHovered && (
-          <div className="absolute top-12 right-0 bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap z-30">
-            Login to add to wishlist
-            <div className="absolute -top-1 right-2 w-2 h-2 bg-gray-900 transform rotate-45"></div>
-          </div>
-        )}
 
-        {/* Discount Badge */}
-        {discount && discount !== '0' && discount !== 0 && (
-          <div className="absolute top-3 left-3 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded">
-            {discount}
-          </div>
-        )}
       </div>
 
       {/* Product Details */}
       <div className="p-3">
         {/* Product Name */}
-        <h3 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2 group-hover:text-gray-700 transition-colors">
+        <h3 className="text-sm font-bold text-black mb-1 line-clamp-2">
           {name}
         </h3>
 
@@ -184,9 +184,12 @@ const ProductCard = ({
         {/* Price Section */}
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs text-gray-500">
-            MRP {mrp}
+            MRP
           </span>
-          <span className="text-sm font-semibold text-gray-900">
+          <span className="text-xs text-gray-500 line-through">
+            {mrp}
+          </span>
+          <span className="text-sm font-bold text-black">
             {price}
           </span>
           {discount && discount !== '0' && discount !== 0 && (
@@ -199,7 +202,7 @@ const ProductCard = ({
         {/* Rating */}
         {rating && (
           <div className="flex items-center gap-1">
-            <span className="text-xs text-gray-900 font-semibold">
+            <span className="text-xs font-bold text-black">
               {rating}
             </span>
             <div className="flex items-center">

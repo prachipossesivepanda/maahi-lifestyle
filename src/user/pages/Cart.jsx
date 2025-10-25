@@ -6,6 +6,7 @@ import { useCart } from "../context/CartContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { addressApi } from "../services/addressApi";
+import Layout from "../commonComponents/Layout";
 
 const Cart = () => {
 	const navigate = useNavigate();
@@ -199,18 +200,40 @@ const Cart = () => {
 	const onToggle = (key) => toggleSelect(key);
 	const onRemove = async (item) => {
 		try {
+			console.log('🗑️ Removing item from cart:', item);
+			console.log('🗑️ Data being sent:', {
+				itemId: item.id,
+				size: item.size,
+				color: item.color,
+				skuId: item.skuId
+			});
+			
 			await removeFromCart({
 				itemId: item.id,
 				size: item.size,
 				color: item.color,
 				skuId: item.skuId
 			});
+			
+			console.log('✅ Item removed successfully');
+			toast.success('Item removed from cart');
 		} catch (error) {
-			console.error('Error removing item from cart:', error);
+			console.error('❌ Error removing item from cart:', error);
+			toast.error('Failed to remove item. Please try again.');
 		}
 	};
 	const onChangeQty = async (item, action) => {
 		try {
+			console.log('🔄 Updating quantity for item:', item);
+			console.log('🔄 Action:', action);
+			console.log('🔄 Data being sent:', {
+				itemId: item.id,
+				size: item.size,
+				color: item.color,
+				skuId: item.skuId,
+				action: action
+			});
+			
 			await updateQuantity({
 				itemId: item.id,
 				size: item.size,
@@ -218,12 +241,18 @@ const Cart = () => {
 				skuId: item.skuId,
 				action: action
 			});
+			
+			console.log('✅ Quantity updated successfully');
 		} catch (error) {
-			console.error('Error updating cart quantity:', error);
+			console.error('❌ Error updating cart quantity:', error);
+			toast.error('Failed to update quantity. Please try again.');
 		}
 	};
 	const onMoveToWishlist = async (item) => {
 		try {
+			console.log('❤️ Moving item to wishlist:', item);
+			
+			// Add to wishlist first
 			await toggle({ 
 				id: item.id, 
 				color: item.color,
@@ -231,9 +260,17 @@ const Cart = () => {
 				price: item.price, 
 				image: item.image 
 			});
+			
+			console.log('✅ Item added to wishlist');
+			
+			// Then remove from cart
 			await onRemove(item);
+			
+			console.log('✅ Item moved to wishlist successfully');
+			toast.success('Item moved to wishlist');
 		} catch (error) {
-			console.error('Error moving to wishlist:', error);
+			console.error('❌ Error moving to wishlist:', error);
+			toast.error('Failed to move item to wishlist. Please try again.');
 		}
 	};
 
@@ -296,7 +333,8 @@ const Cart = () => {
     };
 
 	return (
-		<div className="pt-24 bg-white min-h-screen flex flex-col">
+		<Layout>
+			<div className="pt-24 bg-white min-h-screen flex flex-col">
 			<div className="mx-auto px-6 flex-1 max-w-[1360px] w-full">
 				{/* Top progress header with dashed connector */}
 				<div className="flex items-center text-xs text-gray-800 mb-6">
@@ -319,39 +357,43 @@ const Cart = () => {
 								<div className="text-gray-600">Your cart is empty.</div>
 							)}
 							{items.map((i) => (
-								<div key={i.key} className={`flex items-start gap-4 rounded p-3 bg-[#D2691E1A]`}>
-									<button onClick={() => onToggle(i.key)} className="mt-1 text-gray-700">
-										{i.selected ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5" />}
-									</button>
-									<div className="w-24 h-24 rounded overflow-hidden bg-gray-50">
+								<div key={i.key} className="flex bg-[#D2691E1A] rounded-lg relative">
+									<div className="w-28 h-34 overflow-hidden bg-gray-50 flex-shrink-0">
 										<img src={i.image} alt={i.name} className="w-full h-full object-cover" />
 									</div>
-									<div className="flex-1">
-										<div className="font-bold text-gray-900 text-base">{i.name}</div>
-										<div className="text-sm text-gray-600">Unisex Collections</div>
-										<div className="flex items-center gap-4 mt-2">
+									<div className="flex-1 min-w-0 p-4">
+										<div className="font-bold text-gray-900 text-lg">{i.name}</div>
+										<div className="text-sm text-gray-600 mb-3">Unisex Collections</div>
+										<div className="flex flex-col gap-2">
 											<div className="text-sm text-gray-600">Size: <span className="font-bold text-gray-900">{i.size}</span></div>
 											<div className="flex items-center gap-2">
 												<div className="text-sm text-gray-600">Qty:</div>
-												<div className="inline-flex items-center bg-white rounded overflow-hidden">
-													<button onClick={() => onChangeQty(i, 'decrease')} className="w-6 h-6 grid place-items-center bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold"><Minus className="w-3 h-3" /></button>
-													<div className="w-8 text-center text-sm font-medium px-2">{i.qty}</div>
-													<button onClick={() => onChangeQty(i, 'increase')} className="w-6 h-6 grid place-items-center bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold"><Plus className="w-3 h-3" /></button>
+												<div className="inline-flex items-center bg-white border border-gray-300">
+													<button onClick={() => onChangeQty(i, 'decrease')} className="w-6 h-6 grid place-items-center bg-[#D2691E] hover:bg-[#B85A1A] text-white">
+														<svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+															<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+														</svg>
+													</button>
+													<div className="w-10 text-center text-sm font-medium bg-white">{i.qty}</div>
+													<button onClick={() => onChangeQty(i, 'increase')} className="w-6 h-6 grid place-items-center bg-[#D2691E] hover:bg-[#B85A1A] text-white">
+														<svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+															<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+														</svg>
+													</button>
 												</div>
 											</div>
 										</div>
-									{/* actions moved to price column */}
 									</div>
-									<div className="text-right min-w-[200px] flex flex-col items-end gap-2">
-										{(() => { const base = typeof i.price === 'number' ? i.price : parseFloat(String(i.price).replace(/[^0-9.]/g, '')) || 0; const mrp = typeof i.mrp === 'number' ? i.mrp : parseFloat(String(i.mrp ?? base).replace(/[^0-9.]/g, '')) || 0; return (
-											<>
-												<div className="text-gray-900 font-bold text-lg">₹{(base * i.qty).toFixed(2)}</div>
-												<div className="text-sm text-gray-500 line-through">₹{(mrp * i.qty).toFixed(0)}</div>
-											</>
-										); })()}
-										<div className="flex items-center gap-2 whitespace-nowrap">
-											<button onClick={() => onMoveToWishlist(i)} className="px-3 py-2 border border-gray-300 text-xs rounded hover:bg-gray-50 bg-white shrink-0">MOVE TO WISHLIST</button>
-											<button onClick={() => onRemove(i)} className="w-8 h-8 border border-gray-300 rounded hover:bg-gray-50 flex items-center justify-center bg-white shrink-0">
+									{/* Price Information - Top Right */}
+									<div className="absolute top-4 right-4 text-right">
+										<div className="text-lg font-bold text-gray-900">₹{(typeof i.price === 'number' ? i.price : parseFloat(String(i.price).replace(/[^0-9.]/g, '')) || 0).toFixed(2)}</div>
+										<div className="text-sm text-gray-500 line-through">₹{(typeof i.mrp === 'number' ? i.mrp : parseFloat(String(i.mrp ?? i.price).replace(/[^0-9.]/g, '')) || 0).toFixed(0)}</div>
+									</div>
+									{/* Action Buttons - Bottom Right */}
+									<div className="absolute bottom-4 right-4">
+										<div className="flex items-center gap-2">
+											<button onClick={() => onMoveToWishlist(i)} className="px-4 py-2 border border-black text-xs font-medium hover:bg-gray-50 bg-white">MOVE TO WISHLIST</button>
+											<button onClick={() => onRemove(i)} className="w-8 h-8 border border-black hover:bg-gray-50 flex items-center justify-center bg-white">
 												<Minus className="w-4 h-4 text-gray-700" />
 											</button>
 										</div>
@@ -518,6 +560,7 @@ const Cart = () => {
 			{/* Footer */}
 			<div className="mt-16" />
 		</div>
+		</Layout>
 	);
 };
 

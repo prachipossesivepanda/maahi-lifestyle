@@ -10,6 +10,7 @@ import MostBought from './MostBought';
 import Hero from './Hero';
 import { homePageApi, getAllSectionsWithItems } from '../../services/homePageApi';
 import '../../services/testHomePageApi'; // For testing API integration
+import MaahiMoments from './MaahiMoments';
 
 const HomePage = () => {
   const [sections, setSections] = useState([]);
@@ -57,7 +58,7 @@ const HomePage = () => {
   return (
     <Layout>
       <Hero />
-      
+      <MaahiMoments />
       {/* Dynamic Sections - Only render if they exist and are active */}
       {loading ? (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">

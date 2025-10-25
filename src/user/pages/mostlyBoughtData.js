@@ -18,7 +18,9 @@ const mostlyBoughtData = [
     originalPrice: "₹1499.00",
     discount: "33% Off",
     rating: 4.5,
-    image: Product1,
+    primaryImage: Product1,
+    secondaryImage: Product2,
+    image: Product1, // Keep for backward compatibility
     description: "Elegant light green saree with subtle leaf pattern, perfect for special occasions"
   },
   {
@@ -29,7 +31,9 @@ const mostlyBoughtData = [
     originalPrice: "₹1800.00",
     discount: "33% Off",
     rating: 4.5,
-    image: Product2,
+    primaryImage: Product2,
+    secondaryImage: Product3,
+    image: Product2, // Keep for backward compatibility
     description: "Beautiful dark blue saree with traditional white block print design"
   },
   {
@@ -40,7 +44,9 @@ const mostlyBoughtData = [
     originalPrice: "₹1200.00",
     discount: "33% Off", 
     rating: 4.5,
-    image: Product3,
+    primaryImage: Product3,
+    secondaryImage: product4,
+    image: Product3, // Keep for backward compatibility
     description: "Stylish orange embroidered kurti with intricate detailing"
   },
   {

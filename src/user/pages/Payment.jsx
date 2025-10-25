@@ -272,17 +272,44 @@ const Payment = () => {
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 					{/* Left: Cart Details & Address */}
 					<div className="lg:col-span-2">
-						{/* Product Items */}
-						<div className="bg-white rounded-lg p-4 mb-4">
-							<div className="text-[11px] uppercase tracking-wide text-gray-700 mb-4">Product Items ({selectedItems.length} items)</div>
+						<div className="text-[11px] uppercase tracking-wide text-gray-700 mb-2">Cart Details</div>
+						<div className="space-y-4">
 							{selectedItems.length > 0 ? (
-								<div className="flex gap-4">
-									{selectedItems.slice(0, 2).map((item, index) => (
-										<div key={index} className="w-16 h-16 bg-gray-100 rounded">
-											<img src={item.image} alt={item.name} className="w-full h-full object-cover rounded" />
+								selectedItems.map((i) => (
+									<div key={i.key} className="flex bg-[#D2691E1A] rounded-lg relative">
+										<div className="w-28 h-34 overflow-hidden bg-gray-50 flex-shrink-0">
+											<img src={i.image} alt={i.name} className="w-full h-full object-cover" />
 										</div>
-									))}
-								</div>
+										<div className="flex-1 min-w-0 p-4">
+											<div className="font-bold text-gray-900 text-lg">{i.name}</div>
+											<div className="text-sm text-gray-600 mb-3">Unisex Collections</div>
+											<div className="flex flex-col gap-2">
+												<div className="text-sm text-gray-600">Size: <span className="font-bold text-gray-900">{i.size}</span></div>
+												<div className="flex items-center gap-2">
+													<div className="text-sm text-gray-600">Qty:</div>
+													<div className="inline-flex items-center bg-white border border-gray-300">
+														<div className="w-6 h-6 grid place-items-center bg-[#D2691E] text-white">
+															<svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+																<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+															</svg>
+														</div>
+														<div className="w-10 text-center text-sm font-medium bg-white">{i.qty}</div>
+														<div className="w-6 h-6 grid place-items-center bg-[#D2691E] text-white">
+															<svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+																<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+															</svg>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+										{/* Price Information - Top Right */}
+										<div className="absolute top-4 right-4 text-right">
+											<div className="text-lg font-bold text-gray-900">₹{(typeof i.price === 'number' ? i.price : parseFloat(String(i.price).replace(/[^0-9.]/g, '')) || 0).toFixed(2)}</div>
+											<div className="text-sm text-gray-500 line-through">₹{(typeof i.mrp === 'number' ? i.mrp : parseFloat(String(i.mrp ?? i.price).replace(/[^0-9.]/g, '')) || 0).toFixed(0)}</div>
+										</div>
+									</div>
+								))
 							) : (
 								<div className="text-center py-4">
 									<div className="text-gray-500 text-sm">No items selected for checkout</div>
