@@ -218,14 +218,22 @@ const Payment = () => {
             console.log('💳 Handling payment flow...');
             console.log('💳 Payment method:', selectedPaymentMethod);
             console.log('💳 Has checkout URL:', !!createdOrder.checkoutPageUrl);
+            console.log('💳 Nanokart Transaction ID:', createdOrder.nanokartMerchantTransactionId);
             
             if (selectedPaymentMethod === 'prepaid' && createdOrder.checkoutPageUrl) {
-                // Redirect to PhonePe payment page
+                // Store transaction ID for payment status verification
+                if (createdOrder.nanokartMerchantTransactionId) {
+                    console.log('💾 Storing merchantTransactionId in localStorage:', createdOrder.nanokartMerchantTransactionId);
+                    localStorage.setItem('merchantTransactionId', createdOrder.nanokartMerchantTransactionId);
+                }
+                
+                // Redirect to PhonePe payment page via Nanokart
                 console.log('🌐 Redirecting to PhonePe payment page:', createdOrder.checkoutPageUrl);
+                console.log('💳 Transaction will be verified on return via: /payment-status');
                 window.location.href = createdOrder.checkoutPageUrl;
             } else {
                 // COD or payment completed - navigate to confirmation
-                console.log('✅ Payment completed - navigating to order confirmation');
+                console.log('✅ COD order placed - navigating to order confirmation');
                 console.log('📋 Navigation state:', { 
                     order: createdOrder,
                     paymentMethod: selectedPaymentMethod 

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useRef } from "react";
 import { customerChoiceProducts } from "./data";
-import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useWishlist } from "../../context/WishlistContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -10,6 +10,7 @@ const SectionTurnHeads = ({ sectionData }) => {
   const navigate = useNavigate();
   const { isInWishlist, toggle } = useWishlist();
   const { user } = useAuth();
+  const trackRef = useRef(null);
   
   // Use API data if available, otherwise fallback to static data
   const apiItems = sectionData?.items || [];
@@ -36,9 +37,6 @@ const SectionTurnHeads = ({ sectionData }) => {
     subtitle: sectionData?.subtitle || 'Wear your Mood. Loud & Clear.',
     apiItems: apiItems
   });
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const itemsPerView = 3; // Show 3 items at a time
-
 
   const handleCardClick = (product) => {
     // Navigate to product details page
@@ -47,157 +45,110 @@ const SectionTurnHeads = ({ sectionData }) => {
     });
   };
 
-
-  const nextSlide = () => {
-    setCurrentIndex((prev) => 
-      prev >= products.length - itemsPerView ? 0 : prev + 1
-    );
-  };
-
-  const prevSlide = () => {
-    setCurrentIndex((prev) => 
-      prev === 0 ? products.length - itemsPerView : prev - 1
-    );
-  };
-
   return (
-    <section className="py-24 bg-[#fdf6f0] relative overflow-hidden">
+    <section className="py-8 sm:py-12 md:py-16 lg:py-24 bg-[#fdf6f0] relative overflow-hidden">
       {/* Background vector - full width, no padding */}
       <div className="absolute inset-0 pointer-events-none">
         <img 
           src={vector15} 
           alt="" 
-          className="absolute top-0 left-0 w-full h-auto object-cover" 
+          className="absolute top-0 left-0 w-full h-auto object-cover opacity-50 sm:opacity-100" 
           style={{ zIndex: 1 }}
         />
       </div>
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
         {/* Header section */}
-        <div className="relative px-12 mb-5">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between">
-            <div className="max-w-2xl mb-8 lg:mb-0">
-              <h2 className="text-4xl lg:text-5xl font-serif text-gray-900 mb-4">
+        <div className="relative mb-6 sm:mb-8 lg:mb-12">
+          <div className="flex flex-row items-start sm:items-center justify-between relative z-10 gap-3 sm:gap-4 md:gap-6">
+            <div className="max-w-2xl flex-1">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif text-gray-900 mb-2 sm:mb-3 md:mb-4">
                 {sectionData?.title || 'Turn Heads Without Saying a Word'}
               </h2>
-              <p className="text-lg text-gray-700 leading-relaxed">
+              <p className="text-sm sm:text-base md:text-lg text-gray-700 leading-relaxed">
                 {sectionData?.subtitle || 'Wear your Mood. Loud & Clear.'}
               </p>
-              {/* {sectionData?.description && (
-                <p className="text-base text-gray-600 mt-2">
-                  {sectionData.description}
-                </p>
-              )} */}
-              {/* {sectionData?.campaign?.isActive && sectionData?.campaign?.name && (
-                <div className="mt-3">
-                  <span className="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
-                    {sectionData.campaign.name}
-                  </span>
-                </div>
-              )} */}
             </div>
             <button 
               onClick={() => navigate('/view-all/TurnHeads')}
-              className="px-6 py-2 border border-gray-800 rounded bg-transparent text-gray-900 uppercase tracking-[0.2em] text-xs md:text-sm hover:bg-gray-900 hover:text-white transition-all duration-300"
+              className="px-3 sm:px-4 md:px-6 py-2 sm:py-2.5 border border-gray-800 rounded bg-transparent text-gray-900 uppercase tracking-[0.2em] text-[9px] sm:text-[10px] md:text-xs lg:text-sm hover:bg-gray-900 hover:text-white transition-all duration-300 whitespace-nowrap flex-shrink-0"
             >
               VIEW ALL
             </button>
           </div>
         </div>
 
-        {/* Carousel Container */}
-        <div className="relative">
-          {/* Navigation Arrows */}
-          <button
-            onClick={prevSlide}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 w-8 h-8 bg-black/20 backdrop-blur-sm hover:bg-black/30 rounded-lg shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 border border-black/30"
+        {/* Horizontal Scrollable Carousel */}
+        <div className="relative -mx-4 sm:-mx-6 px-4 sm:px-6">
+          <div 
+            ref={trackRef}
+            className="flex gap-4 sm:gap-6 md:gap-8 lg:gap-10 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2"
+            style={{ WebkitOverflowScrolling: 'touch' }}
           >
-            <ChevronLeft className="w-4 h-4 text-white" />
-          </button>
-          
-          <button
-            onClick={nextSlide}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 w-8 h-8 bg-black/20 backdrop-blur-sm hover:bg-black/30 rounded-lg shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 border border-black/30"
-          >
-            <ChevronRight className="w-4 h-4 text-white" />
-          </button>
-
-          {/* Products Carousel */}
-          <div className="relative overflow-hidden max-w-7xl mx-auto">
-            <div 
-              className="flex items-center transition-transform duration-500 ease-in-out"
-              style={{ 
-                transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
-                width: `${(products.length / itemsPerView) * 100}%`
-              }}
-            >
-              {products.map((product, index) => (
-                <div key={product.id} className="group flex-shrink-0 flex items-center justify-center px-6" style={{ width: `${100 / products.length}%` }}>
-                  <div 
-                    className="relative cursor-pointer group"
-                    onClick={() => handleCardClick(product)}
-                  >
-                    <div className="relative overflow-hidden rounded-lg" style={{ 
-                      width: '380px',  // Reduced width to allow for gaps
-                      height: '513px', // Keep same height
-                      aspectRatio: '380/513'
-                    }}>
-                      {/* Primary Image - Always visible initially */}
+            {products.map((product) => (
+              <div 
+                key={product.id} 
+                className="group min-w-[75vw] sm:min-w-[55vw] md:min-w-[45vw] lg:min-w-[380px] snap-start cursor-pointer flex-shrink-0"
+                onClick={() => handleCardClick(product)}
+              >
+                <div className="relative rounded-lg md:rounded-xl transition-transform duration-300 group-hover:scale-[1.01] overflow-hidden">
+                  <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden" style={{ 
+                    maxWidth: '380px',
+                    maxHeight: '513px'
+                  }}>
+                    {/* Primary Image - Always visible initially */}
+                    <img 
+                      src={product.primaryImage || product.image} 
+                      alt={product.name} 
+                      className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-110" 
+                    />
+                    
+                    {/* Secondary Image - Appears on hover with zoom effect */}
+                    {product.secondaryImage && (
                       <img 
-                        src={product.primaryImage || product.image} 
-                        alt={product.name} 
-                        className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-110" 
+                        src={product.secondaryImage} 
+                        alt={`${product.name} - Secondary view`} 
+                        className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-in-out opacity-0 scale-110 group-hover:opacity-100 group-hover:scale-100" 
                       />
-                      
-                      {/* Secondary Image - Appears on hover with zoom effect */}
-                      {product.secondaryImage && (
-                        <img 
-                          src={product.secondaryImage} 
-                          alt={`${product.name} - Secondary view`} 
-                          className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-in-out opacity-0 scale-110 group-hover:opacity-100 group-hover:scale-100" 
-                        />
-                      )}
-                      
-                      {/* Customer's Choice Badge */}
-                      <div className="absolute top-3 left-3 bg-black/95 text-white px-3 py-1 text-[11px] tracking-wider uppercase rounded">{product.label}</div>
-                      
-                      {/* Heart Icon */}
-                      <button
-                      className={`absolute top-3 right-3 p-2 transition-all duration-200 ${
+                    )}
+                    
+                    {/* Customer's Choice Badge */}
+                    <div className="absolute top-2 sm:top-3 left-2 sm:left-3 bg-black/95 text-white px-2 sm:px-3 py-1 text-[9px] sm:text-[10px] md:text-[11px] tracking-wider uppercase rounded">{product.label}</div>
+                    
+                    {/* Heart Icon */}
+                    <button
+                      className={`absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 transition-all duration-200 bg-white/80 hover:bg-white rounded-full ${
                         isInWishlist({ id: product.id, image: product.primaryImage || product.image })
                           ? 'text-red-500'
                           : 'text-gray-700 hover:text-red-500'
                       }`}
-                        onClick={(e) => { 
-                          e.preventDefault(); 
-                          e.stopPropagation(); 
-                          if (user) {
-                            toggle({ id: product.id, image: product.primaryImage || product.image, name: product.name, category: product.category, price: product.salePrice || product.price, originalPrice: product.originalPrice, discount: product.label, rating: 4.5 });
-                          } else {
-                            navigate('/login');
-                          }
-                        }}
-                        aria-label="Toggle wishlist"
-                      >
-                        <Heart className={`w-4 h-4 ${isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 0 : 2} />
-                      </button>
-                    </div>
-                    <div className="text-center pt-4">
-                      <h3 className="text-sm md:text-base font-medium text-gray-900 mb-2">{product.name}</h3>
-                      <div className="flex items-center justify-center gap-2">
-                        <span className="text-xs text-gray-500 line-through">{product.originalPrice}</span>
-                        <span className="text-gray-900 font-semibold">{product.salePrice}</span>
-                      </div>
-                    </div>
+                      onClick={(e) => { 
+                        e.preventDefault(); 
+                        e.stopPropagation(); 
+                        if (user) {
+                          toggle({ id: product.id, image: product.primaryImage || product.image, name: product.name, category: product.category, price: product.salePrice || product.price, originalPrice: product.originalPrice, discount: product.label, rating: 4.5 });
+                        } else {
+                          navigate('/login');
+                        }
+                      }}
+                      aria-label="Toggle wishlist"
+                    >
+                      <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 0 : 2} />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
+                <div className="text-center pt-3 sm:pt-4">
+                  <h3 className="text-xs sm:text-sm md:text-base font-medium text-gray-900 mb-1 sm:mb-2 px-1">{product.name}</h3>
+                  <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                    <span className="text-[10px] sm:text-xs text-gray-500 line-through">{product.originalPrice}</span>
+                    <span className="text-sm sm:text-base text-gray-900 font-semibold">{product.salePrice}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-
         </div>
       </div>
-
     </section>
   );
 };

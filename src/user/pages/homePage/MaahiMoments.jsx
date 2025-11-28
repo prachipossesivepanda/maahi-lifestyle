@@ -66,44 +66,89 @@ const MaahiMoments = () => {
         </p>
       </div>
 
-      {/* Image Columns */}
-      <div className="flex flex-col md:flex-row w-full min-h-[70vh] bg-stone-100 overflow-hidden">
+      {/* Image Columns - Horizontal scroll on mobile, original layout on desktop */}
+      <div 
+        className="
+          maahi-scroll flex flex-row 
+          w-full min-h-[70vh] bg-stone-100 
+          overflow-x-auto overflow-y-hidden md:overflow-hidden
+          snap-x snap-mandatory md:snap-none
+          scroll-smooth
+          pl-3 sm:pl-4 md:pl-0
+          pr-3 sm:pr-4 md:pr-0
+        "
+        style={{
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          WebkitOverflowScrolling: 'touch',
+        }}
+      >
+        <style>{`
+          .maahi-scroll::-webkit-scrollbar {
+            display: none;
+          }
+          @media (min-width: 768px) {
+            .maahi-scroll {
+              overflow-x: hidden;
+            }
+          }
+        `}</style>
         {girls.map((item, index) => (
           <div
             key={index}
             className="
-              flex-1 relative overflow-hidden 
-              h-80 md:h-[70vh]
+              maahi-card
+              relative overflow-hidden 
+              flex-shrink-0
+              w-[85vw] sm:w-[70vw]
+              md:flex-1 md:w-auto
+              h-[550px] sm:h-[600px] md:h-[70vh]
               transition-all duration-500 ease-in-out 
-              hover:flex-[2] group-hover:flex-[0.8]
+              md:hover:flex-[2] md:group-hover:flex-[0.8]
               group
+              snap-center md:snap-none
+              mr-1 sm:mr-2 md:mr-0
             "
+            style={{
+              transform: 'translateZ(0)',
+              willChange: 'transform',
+              backfaceVisibility: 'hidden',
+            }}
           >
             {/* Image */}
             <img
               src={item.src}
               alt={item.title}
               className="
-                w-full h-full object-cover object-top
-                scale-100 hover:scale-105 origin-top
+                maahi-image
+                w-full h-full object-contain md:object-cover 
+                object-center md:object-top
+                scale-100 md:hover:scale-105 
+                origin-center md:origin-top
                 transition-transform duration-700 ease-in-out
-                sepia-[0.3] group-hover:sepia-0
+                sepia-[0.3] md:group-hover:sepia-0
               "
+              style={{
+                transform: 'translateZ(0)',
+              }}
             />
 
             {/* Overlay */}
-            <div className="absolute inset-0 bg-[#281303]/45 transition-opacity duration-500 opacity-0 group-hover:opacity-100"></div>
+            <div className="absolute inset-0 bg-[#281303]/45 transition-opacity duration-500 opacity-0 md:group-hover:opacity-100"></div>
 
             {/* 🔹 TEXT CONTAINER — appears together */}
             <div
               className="
                 absolute inset-0 text-white 
-                opacity-0 group-hover:opacity-100 
+                opacity-0 md:group-hover:opacity-100 
                 transition-all duration-700 ease-out
               "
+              style={{
+                transform: 'translateZ(0)',
+              }}
             >
               {/* Top Left */}
-              <div className="absolute top-12 left-8 text-left max-w-[220px] translate-y-[-10px] group-hover:translate-y-0 transition-all duration-700 ease-out">
+              <div className="absolute top-12 left-8 text-left max-w-[220px] translate-y-[-10px] md:group-hover:translate-y-0 transition-all duration-700 ease-out">
                 <p className="text-amber-400 text-[10px] tracking-widest font-semibold uppercase mb-1">
                   {item.tagLeft}
                 </p>
@@ -114,18 +159,18 @@ const MaahiMoments = () => {
 
               {/* Top Right */}
               <div
-                className="absolute top-12 right-4 text-right max-w-[220px] translate-y-[-10px] group-hover:translate-y-0 transition-all duration-700 ease-out delay-100 bg-white/20 p-3 rounded-md"
+                className="absolute top-12 right-4 text-right max-w-[220px] translate-y-[-10px] md:group-hover:translate-y-0 transition-all duration-700 ease-out delay-100 bg-white/20 p-3 rounded-md"
               >
-  <p className="text-amber-400 text-xs tracking-widest font-semibold uppercase mb-1">
-    {item.tagRight}
-  </p>
-  <p className="text-white text-sm leading-relaxed font-light">
-    {item.descRight}
-  </p>
-</div>
+                <p className="text-amber-400 text-xs tracking-widest font-semibold uppercase mb-1">
+                  {item.tagRight}
+                </p>
+                <p className="text-white text-sm leading-relaxed font-light">
+                  {item.descRight}
+                </p>
+              </div>
 
               {/* Bottom Center */}
-              <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-center translate-y-5 group-hover:translate-y-0 transition-all duration-700 ease-out delay-150">
+              <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-center translate-y-5 md:group-hover:translate-y-0 transition-all duration-700 ease-out delay-150 pb-4 sm:pb-6 md:pb-0">
                 <h2 className="text-4xl md:text-5xl font-serif text-white tracking-wide">
                   <span className="text-amber-400 italic text-2xl font-normal mr-1">The</span>
                   {item.title.replace('The ', '')}

@@ -179,67 +179,79 @@ const SearchOverlay = ({ open, onClose }) => {
   };
 
   return (
-    <div className={`fixed inset-0 z-50 transition-opacity duration-700 ease-in-out ${
+    <div className={`fixed inset-0 z-50 transition-opacity duration-300 ease-in-out ${
       open ? 'opacity-100' : 'opacity-0 pointer-events-none'
     }`}>
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-700 ease-in-out"
+        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300 ease-in-out"
         onClick={onClose}
       />
       
-      {/* Search Overlay */}
-      <div className={`absolute top-20 right-0 w-[45%] h-screen bg-white transform transition-transform duration-700 ease-in-out ${
+      {/* Search Overlay - Full width on mobile, sidebar on desktop */}
+      <div className={`absolute top-0 right-0 w-full md:w-[60%] lg:w-[45%] h-screen bg-white transform transition-transform duration-300 ease-in-out ${
         open ? 'translate-x-0' : 'translate-x-full'
       }`}>
         <div className="h-full flex flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <h2 className="text-base font-bold text-gray-800">SEARCH</h2>
+          <div className="flex items-center justify-between p-3 sm:p-4 border-b border-gray-200">
+            <h2 className="text-sm sm:text-base font-bold text-gray-800">SEARCH</h2>
             <button
               onClick={onClose}
-              className="p-1.5 hover:bg-gray-200 rounded-full transition-colors"
+              className="p-1.5 sm:p-2 hover:bg-gray-200 active:bg-gray-300 rounded-full transition-colors touch-manipulation"
+              aria-label="Close search"
             >
-              <X className="w-4 h-4 text-gray-900" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-900" />
             </button>
           </div>
 
           {/* Search Input */}
-          <div className="p-4 border-b border-gray-200">
+          <div className="p-3 sm:p-4 border-b border-gray-200">
             <div className="relative">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={handleKeyPress}
-                className="w-full px-3 py-2.5 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all duration-300"
+                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm sm:text-base transition-all duration-300"
+                autoFocus
               />
               {!searchQuery && (
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-sm flex items-center">
-                  <Search className="w-4 h-4 text-gray-400 mr-2" />
+                <div className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 pointer-events-none text-xs sm:text-sm flex items-center">
+                  <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 mr-1.5 sm:mr-2 flex-shrink-0" />
                   <span className="text-gray-500">Search For</span>
-                  <span className="text-black font-medium ml-1">{placeholderTexts[currentPlaceholderIndex].replace('Search For ', '')}</span>
+                  <span className="text-black font-medium ml-1 truncate max-w-[120px] sm:max-w-none">
+                    {placeholderTexts[currentPlaceholderIndex].replace('Search For ', '')}
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-5 md:space-y-6">
             {/* Recent Searches */}
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Clock className="w-4 h-4 text-gray-600" />
-                <h3 className="text-sm font-semibold text-gray-800">Recent Searches</h3>
+              <div className="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3">
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 flex-shrink-0" />
+                <h3 className="text-xs sm:text-sm font-semibold text-gray-800">Recent Searches</h3>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {recentSearches.map((search, index) => (
-                  <div key={index} className="flex items-center text-white px-2.5 py-1 rounded text-xs" style={{ backgroundColor: '#696969' }}>
+                  <div 
+                    key={index} 
+                    className="flex items-center text-white px-2 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs cursor-pointer active:opacity-80 transition-opacity touch-manipulation" 
+                    style={{ backgroundColor: '#696969' }}
+                    onClick={() => handleSuggestionClick(search)}
+                  >
                     <X 
-                      className="w-2.5 h-2.5 mr-1.5 cursor-pointer hover:text-gray-300" 
-                      onClick={() => removeSearch('recentSearches', search)}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1 sm:mr-1.5 cursor-pointer hover:text-gray-300 flex-shrink-0" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeSearch('recentSearches', search);
+                      }}
                     />
-                    <span onClick={() => handleSuggestionClick(search)}>
+                    <span className="truncate max-w-[120px] sm:max-w-none">
                       {search}
                     </span>
                   </div>
@@ -249,18 +261,26 @@ const SearchOverlay = ({ open, onClose }) => {
 
             {/* Trending Searches */}
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="w-4 h-4 text-gray-600" />
-                <h3 className="text-sm font-semibold text-gray-800">Trending Searches</h3>
+              <div className="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3">
+                <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 flex-shrink-0" />
+                <h3 className="text-xs sm:text-sm font-semibold text-gray-800">Trending Searches</h3>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {trendingSearches.map((search, index) => (
-                  <div key={index} className="flex items-center text-white px-2.5 py-1 rounded text-xs" style={{ backgroundColor: '#696969' }}>
+                  <div 
+                    key={index} 
+                    className="flex items-center text-white px-2 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs cursor-pointer active:opacity-80 transition-opacity touch-manipulation" 
+                    style={{ backgroundColor: '#696969' }}
+                    onClick={() => handleSuggestionClick(search)}
+                  >
                     <X 
-                      className="w-2.5 h-2.5 mr-1.5 cursor-pointer hover:text-gray-300" 
-                      onClick={() => removeSearch('trendingSearches', search)}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1 sm:mr-1.5 cursor-pointer hover:text-gray-300 flex-shrink-0" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeSearch('trendingSearches', search);
+                      }}
                     />
-                    <span onClick={() => handleSuggestionClick(search)}>
+                    <span className="truncate max-w-[120px] sm:max-w-none">
                       {search}
                     </span>
                   </div>
@@ -270,18 +290,26 @@ const SearchOverlay = ({ open, onClose }) => {
 
             {/* Top Viewed Products */}
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Flame className="w-4 h-4 text-gray-600" />
-                <h3 className="text-sm font-semibold text-gray-800">Top Viewed Products</h3>
+              <div className="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3">
+                <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 flex-shrink-0" />
+                <h3 className="text-xs sm:text-sm font-semibold text-gray-800">Top Viewed Products</h3>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {topViewedProducts.map((search, index) => (
-                  <div key={index} className="flex items-center text-white px-2.5 py-1 rounded text-xs" style={{ backgroundColor: '#696969' }}>
+                  <div 
+                    key={index} 
+                    className="flex items-center text-white px-2 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs cursor-pointer active:opacity-80 transition-opacity touch-manipulation" 
+                    style={{ backgroundColor: '#696969' }}
+                    onClick={() => handleSuggestionClick(search)}
+                  >
                     <X 
-                      className="w-2.5 h-2.5 mr-1.5 cursor-pointer hover:text-gray-300" 
-                      onClick={() => removeSearch('topViewedProducts', search)}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1 sm:mr-1.5 cursor-pointer hover:text-gray-300 flex-shrink-0" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeSearch('topViewedProducts', search);
+                      }}
                     />
-                    <span onClick={() => handleSuggestionClick(search)}>
+                    <span className="truncate max-w-[120px] sm:max-w-none">
                       {search}
                     </span>
                   </div>

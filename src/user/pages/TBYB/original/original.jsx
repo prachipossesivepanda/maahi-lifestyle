@@ -94,7 +94,7 @@ const Original = ({ onBack }) => {
                     <div className="flex justify-start">
                       <button
                         onClick={() => navigate('/tbyb/creative')}
-                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors rounded-full"
                       >
                         <span className="mr-1">💼</span>
                         The Creative Workday
@@ -104,7 +104,7 @@ const Original = ({ onBack }) => {
                     <div className="flex justify-start">
                       <button
                         onClick={() => navigate('/tbyb/escape')}
-                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors rounded-full"
                       >
                         <span className="mr-1">🌊</span>
                         The Escape
@@ -114,7 +114,7 @@ const Original = ({ onBack }) => {
                     <div className="flex justify-start">
                       <button
                         onClick={() => navigate('/tbyb/after-hours')}
-                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors rounded-full"
                       >
                         <span className="mr-1">💅</span>
                         The After Hours
@@ -124,7 +124,7 @@ const Original = ({ onBack }) => {
                     <div className="flex justify-start">
                       <button
                         onClick={() => navigate('/tbyb/unwind')}
-                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors rounded-full"
                       >
                         <span className="mr-1">😎</span>
                         The Unwind
@@ -134,7 +134,7 @@ const Original = ({ onBack }) => {
                     <div className="flex justify-start">
                       <button
                         onClick={() => navigate('/tbyb/celebration')}
-                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center px-2 py-1 bg-white border-2 border-[#D2691E] text-gray-700 text-xs hover:bg-gray-50 transition-colors rounded-full"
                       >
                         <span className="mr-1">🪔</span>
                         The Gentle Celebration

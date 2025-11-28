@@ -52,72 +52,54 @@ const SectionMostBought = ({ sectionData }) => {
   };
 
   return (
-    <section className="relative py-16 md:py-20 bg-gradient-to-br from-[#fff7f1] to-white overflow-hidden">
+    <section className="relative py-8 sm:py-12 md:py-16 lg:py-20 bg-gradient-to-br from-[#fff7f1] to-white overflow-hidden">
       {/* Background vector - full width, no padding */}
       <div className="absolute inset-0 pointer-events-none">
         <img 
           src={vector15} 
           alt="" 
-          className="absolute top-0 left-0 w-full h-auto object-cover " 
+          className="absolute top-0 left-0 w-full h-auto object-cover opacity-50 sm:opacity-100" 
           style={{ zIndex: 1 }}
         />
       </div>
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
         {/* Header section */}
-        <div className="relative mb-4 lg:mb-8">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between relative z-10">
-            <div className="max-w-2xl mb-8 lg:mb-0">
-              <h2 className="text-4xl lg:text-5xl font-serif text-gray-900 mb-4">
+        <div className="relative mb-6 sm:mb-8 lg:mb-12">
+          <div className="flex flex-row items-start sm:items-center justify-between relative z-10 gap-3 sm:gap-4 md:gap-6">
+            <div className="max-w-2xl flex-1">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif text-gray-900 mb-2 sm:mb-3 md:mb-4">
                 {sectionData?.title || 'Most Bought Styles'}
               </h2>
-              <p className="text-lg text-gray-700 leading-relaxed">
+              <p className="text-sm sm:text-base md:text-lg text-gray-700 leading-relaxed">
                 {sectionData?.description || 'Handpicked bestsellers, tried and adored by thousands of Maahi women.'}
               </p>
-              {/* {sectionData?.subtitle && (
-                <p className="text-base text-gray-600 mt-2 font-medium">
-                  {sectionData.subtitle}
-                </p>
-              )} */}
-              {/* {sectionData?.campaign?.isActive && sectionData?.campaign?.name && (
-                <div className="mt-3">
-                  <span className="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
-                    {sectionData.campaign.name}
-                  </span>
-                </div>
-              )} */}
             </div>
             <button 
               onClick={() => navigate('/view-all/MostBought')}
-              className="px-6 py-2 border border-gray-800 rounded bg-transparent text-gray-900 uppercase tracking-[0.2em] text-xs md:text-sm  hover:bg-gray-900 hover:text-white transition-all duration-300"
+              className="px-3 sm:px-4 md:px-6 py-2 sm:py-2.5 border border-gray-800 rounded bg-transparent text-gray-900 uppercase tracking-[0.2em] text-[9px] sm:text-[10px] md:text-xs lg:text-sm hover:bg-gray-900 hover:text-white transition-all duration-300 whitespace-nowrap flex-shrink-0"
             >
               VIEW ALL
             </button>
           </div>
         </div>
 
-        <div className="relative">
-          {/* Arrows */}
-          {/* <button onClick={scrollLeft} aria-label="Previous" className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white shadow hover:shadow-md">
-            <span className="sr-only">Prev</span>
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <button onClick={scrollRight} aria-label="Next" className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white shadow hover:shadow-md">
-            <span className="sr-only">Next</span>
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6"/></svg>
-          </button> */}
-
+        <div className="relative -mx-4 sm:-mx-6 px-4 sm:px-6">
           {/* Track */}
-          <div ref={trackRef} className="flex gap-8 md:gap-10 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2">
+          <div 
+            ref={trackRef} 
+            className="flex gap-4 sm:gap-6 md:gap-8 lg:gap-10 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             {products.map((product) => (
               <div 
                 key={product.id} 
-                className="group min-w-[80%] sm:min-w-[60%] md:min-w-[48%] lg:min-w-[32%] snap-start cursor-pointer"
+                className="group min-w-[75vw] sm:min-w-[55vw] md:min-w-[45vw] lg:min-w-[32%] snap-start cursor-pointer flex-shrink-0"
                 onClick={() => navigate(`/product/${product.id}`, {
                   state: { product }
                 })}
               >
-                <div className="relative rounded-xl transition-transform duration-300 group-hover:scale-[1.01] overflow-hidden">
+                <div className="relative rounded-lg md:rounded-xl transition-transform duration-300 group-hover:scale-[1.01] overflow-hidden">
                   <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden">
                     {/* Primary Image - Always visible initially */}
                     <img 
@@ -136,11 +118,11 @@ const SectionMostBought = ({ sectionData }) => {
                     )}
                     
                     {/* Label overlay */}
-                    <div className="absolute top-3 left-3 bg-black/95 text-white px-3 py-1 text-[11px] tracking-wider uppercase rounded">{product.label}</div>
+                    <div className="absolute top-2 sm:top-3 left-2 sm:left-3 bg-black/95 text-white px-2 sm:px-3 py-1 text-[9px] sm:text-[10px] md:text-[11px] tracking-wider uppercase rounded">{product.label}</div>
                     
                     {/* Wishlist button */}
                     <button
-                      className={`absolute top-3 right-3 p-2 transition-all duration-200 ${
+                      className={`absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 transition-all duration-200 bg-white/80 hover:bg-white rounded-full ${
                         isInWishlist({ id: product.id, image: product.primaryImage || product.image })
                           ? 'text-red-500'
                           : 'text-gray-700 hover:text-red-500'
@@ -156,15 +138,15 @@ const SectionMostBought = ({ sectionData }) => {
                       }}
                       aria-label="Toggle wishlist"
                     >
-                      <Heart className={`w-4 h-4 ${isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 0 : 2} />
+                      <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 'fill-current' : ''}`} strokeWidth={isInWishlist({ id: product.id, image: product.primaryImage || product.image }) ? 0 : 2} />
                     </button>
                   </div>
                 </div>
-                <div className="text-center pt-4">
-                  <h3 className="text-sm md:text-base font-medium text-gray-900 mb-2">{product.name}</h3>
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-xs text-gray-500 line-through">{product.originalPrice}</span>
-                    <span className="text-gray-900 font-semibold">{product.salePrice}</span>
+                <div className="text-center pt-3 sm:pt-4">
+                  <h3 className="text-xs sm:text-sm md:text-base font-medium text-gray-900 mb-1 sm:mb-2 px-1">{product.name}</h3>
+                  <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                    <span className="text-[10px] sm:text-xs text-gray-500 line-through">{product.originalPrice}</span>
+                    <span className="text-sm sm:text-base text-gray-900 font-semibold">{product.salePrice}</span>
                   </div>
                 </div>
               </div>

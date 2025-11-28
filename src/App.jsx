@@ -15,6 +15,7 @@ import BecomePartner from './user/pages/Profile/BecomePartner';
 import ProtectedRoute from './user/components/ProtectedRoute';
 import Cart from './user/pages/Cart';
 import Payment from './user/pages/Payment';
+import PaymentStatus from './user/pages/PaymentStatus';
 import OrderDetails from './user/pages/OrderDetails';
 import CancelOrder from './user/pages/CancelOrder';
 import OrderConfirmation from './user/pages/OrderConfirmation';
@@ -74,6 +75,13 @@ function App() {
         <Route path="/payment" element={
           <ProtectedRoute>
             <Payment />
+          </ProtectedRoute>
+        } />
+        
+        {/* Payment status verification - Protected */}
+        <Route path="/payment-status" element={
+          <ProtectedRoute>
+            <PaymentStatus />
           </ProtectedRoute>
         } />
         

@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import ProductCard from "../commonComponents/ProductCard";
 import FilterModal from "../commonComponents/FilterModal";
@@ -13,8 +15,24 @@ const Wishlist = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activeFilters, setActiveFilters] = useState({});
   const [filteredItems, setFilteredItems] = useState([]);
+  const [isMobileScreen, setIsMobileScreen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 640;
+    }
+    return false;
+  });
   const sortRef = useRef(null);
   const filterButtonRef = useRef(null);
+
+  // Check if mobile on mount and resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobileScreen(window.innerWidth < 640);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const sortOptions = [
     "Select Sorting Options",
@@ -27,17 +45,27 @@ const Wishlist = () => {
   ];
 
   useEffect(() => {
+    if (!isSortOpen) return;
+    
+    // Only handle click outside on desktop (mobile uses backdrop)
+    if (isMobileScreen) return;
+    
     const handleClickOutside = (event) => {
       if (sortRef.current && !sortRef.current.contains(event.target)) {
         setIsSortOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    // Use a small timeout to avoid immediate closure
+    const timeoutId = setTimeout(() => {
+      document.addEventListener("mousedown", handleClickOutside);
+    }, 100);
+
     return () => {
+      clearTimeout(timeoutId);
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [isSortOpen, isMobileScreen]);
 
   const onSelectSort = (option) => {
     setSelectedSort(option);
@@ -241,21 +269,21 @@ const Wishlist = () => {
 
   return (
     <Layout>
-      <div className="pt-24 min-h-screen bg-white">
-        <div className="container mx-auto px-6">
+      <div className="pt-20 sm:pt-24 min-h-screen bg-white">
+        <div className="container mx-auto px-4 sm:px-6">
           {/* Breadcrumbs */}
-          <div className="text-sm text-gray-600 mb-4">Home / Maahi Lifestyle / Wishlist</div>
+          <div className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">Home / Maahi Lifestyle / Wishlist</div>
           
           {/* Heading */}
-          <h1 className="text-3xl font-serif font-bold text-gray-900 mb-8 text-center">Wishlist</h1>
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900 mb-6 sm:mb-8 text-center">Wishlist</h1>
           
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
-              <p className="font-medium">Error loading wishlist</p>
-              <p className="text-sm">{error}</p>
+            <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded mb-4 sm:mb-6">
+              <p className="text-sm sm:text-base font-medium">Error loading wishlist</p>
+              <p className="text-xs sm:text-sm mt-1">{error}</p>
               <button
                 onClick={refresh}
-                className="mt-2 text-sm underline hover:no-underline"
+                className="mt-2 text-xs sm:text-sm underline hover:no-underline"
               >
                 Try again
               </button>
@@ -263,24 +291,24 @@ const Wishlist = () => {
           )}
 
           {loading && products.length === 0 ? (
-            <div className="flex items-center justify-center py-12">
+            <div className="flex items-center justify-center py-8 sm:py-12">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading your wishlist...</p>
+                <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-gray-900 mx-auto mb-3 sm:mb-4"></div>
+                <p className="text-sm sm:text-base text-gray-600">Loading your wishlist...</p>
               </div>
             </div>
           ) : products.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-gray-400 mb-4">
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="text-center py-8 sm:py-12">
+              <div className="text-gray-400 mb-3 sm:mb-4">
+                <svg className="w-12 h-12 sm:w-16 sm:h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Your wishlist is empty</h3>
-              <p className="text-gray-600 mb-4">Start adding items you love to your wishlist!</p>
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-1 sm:mb-2">Your wishlist is empty</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-3 sm:mb-4">Start adding items you love to your wishlist!</p>
               <button
                 onClick={() => window.history.back()}
-                className="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+                className="bg-gray-900 text-white px-5 sm:px-6 py-2 text-sm sm:text-base rounded-lg hover:bg-gray-800 transition-colors"
               >
                 Continue Shopping
               </button>
@@ -288,20 +316,20 @@ const Wishlist = () => {
           ) : (
             <>
               {/* Filter & Sorting */}
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0 mb-4 sm:mb-6">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <button 
                       ref={filterButtonRef}
-                      className="flex items-center gap-2 bg-[#D2691E] text-white px-4 py-2 rounded font-bold text-sm hover:bg-orange-600 transition-colors w-fit"
+                      className="flex items-center gap-2 bg-orange-800 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded font-bold text-xs sm:text-sm hover:bg-gray-700 transition-colors w-fit"
                       onClick={handleFilterClick}
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                       </svg>
                       FILTER
                       {getActiveFiltersCount() > 0 && (
-                        <span className="bg-white text-[#D2691E] rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
+                        <span className="bg-white text-gray-800 rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center text-[10px] sm:text-xs font-bold">
                           {getActiveFiltersCount()}
                         </span>
                       )}
@@ -309,13 +337,13 @@ const Wishlist = () => {
                     {getActiveFiltersCount() > 0 && (
                       <button
                         onClick={handleClearAllFilters}
-                        className="text-sm text-gray-600 hover:text-gray-800 underline"
+                        className="text-xs sm:text-sm text-gray-600 hover:text-gray-800 underline"
                       >
                         Clear filters
                       </button>
                     )}
                   </div>
-                  <span className="text-sm text-gray-600">
+                  <span className="text-xs sm:text-sm text-gray-600">
                     Showing <span className="font-bold">{products.length}</span> of <span className="font-bold">{items.length}</span> products
                     {getActiveFiltersCount() > 0 && (
                       <span className="text-[#D2691E] font-medium"> (filtered)</span>
@@ -324,32 +352,37 @@ const Wishlist = () => {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600">Sort by:</span>
                   <div className="relative" ref={sortRef}>
                     <button
                       type="button"
-                      className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50"
+                      className="flex items-center rounded-md overflow-hidden border border-gray-300 hover:opacity-90 transition-opacity"
                       onClick={() => setIsSortOpen((v) => !v)}
                     >
-                      <span className="w-[30.3px] h-10 flex items-center justify-center">
-                        <svg width="30.3" height="40" viewBox="0 0 30.3 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect width="30.3" height="40" fill="#D2691E"/>
-                          <path d="M8.96875 19.6057L14.2104 13.4352V28.0984M23.0002 20.3912L17.7585 26.5617V11.8984" stroke="#FAFAFA" strokeWidth="1.6"/>
+                      {/* Left part - Dark gray with icon */}
+                      <div className="bg-orange-800 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center">
+                        <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
                         </svg>
-                      </span>
-                      <span className="whitespace-nowrap">{selectedSort}</span>
-                      <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
+                      </div>
+                      {/* Right part - White with text */}
+                      <div className="bg-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-1.5 sm:gap-2">
+                        <span className="text-xs sm:text-sm font-bold text-gray-900 uppercase whitespace-nowrap hidden sm:inline">{selectedSort === "Select Sorting Options" ? "SORT" : selectedSort}</span>
+                        <span className="text-[10px] sm:text-xs font-bold text-gray-900 uppercase whitespace-nowrap sm:hidden">SORT</span>
+                        <svg className="w-3 h-3 sm:w-4 sm:h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
                     </button>
 
-                    {isSortOpen && (
-                      <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                    {isSortOpen && !isMobileScreen && (
+                      <div 
+                        className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-10"
+                      >
                         <ul className="py-1 text-sm text-gray-700">
                           {sortOptions.map((opt) => (
                             <li key={opt}>
                               <button
-                                className={`w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                                className={`w-full text-left px-4 py-1.5 hover:bg-gray-100 transition-colors ${
                                   selectedSort === opt ? "bg-gray-50 font-medium" : ""
                                 }`}
                                 onClick={() => onSelectSort(opt)}
@@ -366,7 +399,7 @@ const Wishlist = () => {
               </div>
 
               {/* Products Grid */}
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {products.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -387,6 +420,49 @@ const Wishlist = () => {
             </>
           )}
         </div>
+        
+        {/* Sort Modal - Mobile Only (Portal) */}
+        {isSortOpen && isMobileScreen && typeof document !== 'undefined' && createPortal(
+          <>
+            {/* Backdrop */}
+            <div 
+              className="fixed inset-0 bg-black/40 z-[9998]"
+              onClick={() => setIsSortOpen(false)}
+            />
+            {/* Dropdown Modal */}
+            <div 
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[320px] max-h-[70vh] z-[9999] bg-white border border-gray-200 rounded-lg shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Mobile Header */}
+              <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                <h3 className="text-base font-semibold text-gray-900">Sort By</h3>
+                <button
+                  onClick={() => setIsSortOpen(false)}
+                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5 text-gray-600" />
+                </button>
+              </div>
+              <ul className="py-2 text-xs text-gray-700 max-h-[60vh] overflow-y-auto">
+                {sortOptions.map((opt) => (
+                  <li key={opt}>
+                    <button
+                      className={`w-full text-left px-4 py-3 hover:bg-gray-100 active:bg-gray-200 transition-colors ${
+                        selectedSort === opt ? "bg-gray-50 font-medium" : ""
+                      }`}
+                      onClick={() => onSelectSort(opt)}
+                    >
+                      {opt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>,
+          document.body
+        )}
         
         {/* Filter Modal */}
         <FilterModal 

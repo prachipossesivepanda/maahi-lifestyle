@@ -257,10 +257,10 @@ const SavedAddress = () => {
 
   return (
     <Layout>
-      <section className="px-0 pt-24 bg-white">
-        <div className="w-full flex">
+      <section className="px-0 pt-24 bg-white min-h-screen">
+        <div className="w-full flex flex-col lg:flex-row">
           {/* Left Sidebar */}
-          <aside className="bg-gray-50 border border-gray-200 flex flex-col h-[780px] w-[256px] flex-shrink-0 overflow-auto hide-scrollbar mr-0 pt-4">
+          <aside className="hidden lg:flex bg-gray-50 border border-gray-200 flex-col h-[780px] w-[256px] flex-shrink-0 overflow-auto hide-scrollbar mr-0 pt-4">
             <Link to="/profile"><SidebarLink label="Profile" /></Link>
             <Link to="/orderhistory"><SidebarLink label="Order History" /></Link>
             <SidebarLink label="Saved Address" active />
@@ -279,8 +279,36 @@ const SavedAddress = () => {
           </aside>
 
           {/* Right Content */}
-          <div className="relative min-w-0 flex-1 mx-10 pt-8">
-            <h1 className="text-2xl font-semibold text-gray-800">Saved Addresses</h1>
+          <div className="relative min-w-0 flex-1 px-5 lg:mx-10 lg:px-0 pt-6 lg:pt-8 pb-16">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/profile')}
+                  className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-50"
+                  aria-label="Back to profile"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <p className="text-xs uppercase tracking-[0.24em] text-gray-400">Address Book</p>
+                <h1 className="mt-1 text-2xl font-semibold text-gray-800">Saved Addresses</h1>
+              </div>
+              <button 
+                onClick={() => setShowAddressForm(true)}
+                className="inline-flex items-center justify-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors lg:hidden"
+              >
+                <span className="text-lg leading-none">＋</span>
+                Add Address
+              </button>
+            </div>
+
             <hr className="mt-4 mb-6 border-gray-200" />
 
             {/* Loading State */}
@@ -299,7 +327,7 @@ const SavedAddress = () => {
 
             {/* Address List */}
             {(!savedAddresses || savedAddresses.length === 0) ? (
-              <div className="text-gray-600">
+              <div className="text-gray-600 bg-gray-50 border border-dashed border-gray-200 rounded-lg p-6 text-center">
                 No addresses saved yet. Add your first address below.
               </div>
             ) : (
@@ -357,7 +385,7 @@ const SavedAddress = () => {
                 <form onSubmit={handleAddAddress} className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
                   <h3 className="text-lg font-medium text-gray-900">Add New Address</h3>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs text-gray-500 font-medium mb-1">NAME *</label>
                       <input
@@ -397,7 +425,7 @@ const SavedAddress = () => {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs text-gray-500 font-medium mb-1">CITY/TOWN *</label>
                       <input
@@ -479,7 +507,7 @@ const SavedAddress = () => {
               <div className="pt-2 flex justify-center">
                   <button 
                     onClick={() => setShowAddressForm(true)}
-                    className="inline-flex items-center gap-3 border border-gray-300 rounded px-5 py-3 text-sm text-gray-700 hover:bg-gray-50"
+                    className="hidden lg:inline-flex items-center gap-3 border border-gray-300 rounded px-5 py-3 text-sm text-gray-700 hover:bg-gray-50"
                   >
                   <span className="text-xl leading-none">＋</span>
                   ADD NEW ADDRESS

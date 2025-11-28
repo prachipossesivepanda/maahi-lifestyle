@@ -72,6 +72,7 @@ const FilterModal = ({
   const [activeCategory, setActiveCategory] = useState("Pattern");
   const [selectedFilters, setSelectedFilters] = useState(activeFilters);
   const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
+  const [windowSize, setWindowSize] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1024 });
 
   // Set active category when filters are loaded (only once)
   React.useEffect(() => {
@@ -88,6 +89,16 @@ const FilterModal = ({
   React.useEffect(() => {
     setSelectedFilters(activeFilters);
   }, [activeFilters]);
+
+  // Update window size on resize
+  React.useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({ width: window.innerWidth });
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Update modal position when modal opens or page scrolls
   React.useEffect(() => {
@@ -202,9 +213,52 @@ const FilterModal = ({
 
   // Position is now managed by state and updated on scroll
 
+  // Calculate responsive modal dimensions and position
+  const getModalStyles = () => {
+    const isMobile = windowSize.width < 640;
+    const isTablet = windowSize.width >= 640 && windowSize.width < 1024;
+    
+    if (isMobile) {
+      // Full screen on mobile
+      return {
+        top: '0',
+        left: '0',
+        right: '0',
+        bottom: '0',
+        width: '100%',
+        height: '100%',
+        maxWidth: '100%',
+        borderRadius: '0'
+      };
+    } else if (isTablet) {
+      // Centered modal on tablet
+      const modalStyle = {
+        top: '50%',
+        left: '50%',
+        width: '90%',
+        maxWidth: '600px',
+        height: '80vh',
+        maxHeight: '700px',
+        borderRadius: '0.5rem',
+        transform: 'translate(-50%, -50%)'
+      };
+      return modalStyle;
+    } else {
+      // Positioned near button on desktop
+      return {
+        top: `${modalPosition.top}px`,
+        left: `${modalPosition.left}px`,
+        width: '480px',
+        height: '613px',
+        maxWidth: '480px',
+        borderRadius: '0.5rem'
+      };
+    }
+  };
+
   return (
     <div 
-      className="fixed inset-0 z-50" 
+      className="fixed inset-0 z-50 bg-black/50 sm:bg-black/30" 
       data-filter-modal
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -213,35 +267,44 @@ const FilterModal = ({
       }}
     >
       <div 
-        className="absolute bg-white rounded-lg shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200" 
+        className="bg-white shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200 flex flex-col"
         style={{
-          top: `${modalPosition.top}px`,
-          left: `${modalPosition.left}px`,
-          width: '480px',
-          height: '613px'
+          ...getModalStyles(),
+          position: windowSize.width < 640 || (windowSize.width >= 640 && windowSize.width < 1024) ? 'fixed' : 'absolute'
         }}
       >
-        {/* Filter Content - Two Column Layout */}
-        <div className="flex h-full">
+        {/* Header with Close Button - Mobile Only */}
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 sm:hidden">
+          <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+          >
+            <X className="w-5 h-5 text-gray-600" />
+          </button>
+        </div>
+
+        {/* Filter Content - Responsive Layout */}
+        <div className="flex flex-col sm:flex-row flex-1 overflow-hidden" style={{ paddingBottom: '80px' }}>
           {/* Left Column - Filter Categories */}
-          <div className="w-1/3 bg-gray-50 border-r border-gray-200">
-            <div className="p-4">
-              <div className="space-y-1">
+          <div className="w-full sm:w-1/3 bg-gray-50 border-b sm:border-b-0 sm:border-r border-gray-200 overflow-y-auto">
+            <div className="p-3 sm:p-4">
+              <div className="flex sm:flex-col gap-2 sm:gap-1 overflow-x-auto sm:overflow-x-visible">
                 {filterCategories.length > 0 ? (
                   filterCategories.map((category) => (
                     <button
                       key={category.name}
                       onClick={() => setActiveCategory(category.name)}
-                      className={`w-full text-left px-3 py-2 mb-1 rounded-md text-sm font-medium transition-colors ${
+                      className={`flex-shrink-0 sm:flex-shrink text-left px-3 py-2 sm:mb-1 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                         activeCategory === category.name
                           ? "bg-orange-500 text-white"
-                          : "text-gray-700 hover:bg-gray-200"
+                          : "text-gray-700 hover:bg-gray-200 bg-white sm:bg-transparent"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span>{category.name}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="whitespace-nowrap">{category.name}</span>
                         {category.count && (
-                          <span className={`text-xs ${
+                          <span className={`text-[10px] sm:text-xs ${
                             activeCategory === category.name ? "text-orange-100" : "text-gray-500"
                           }`}>
                             ({category.count})
@@ -251,7 +314,7 @@ const FilterModal = ({
                     </button>
                   ))
                 ) : (
-                  <div className="text-center text-gray-500 text-sm py-8">
+                  <div className="text-center text-gray-500 text-xs sm:text-sm py-8">
                     <div>No filters available</div>
                   </div>
                 )}
@@ -260,23 +323,23 @@ const FilterModal = ({
           </div>
 
           {/* Right Column - Filter Options */}
-          <div className="w-2/3 p-4">
-            <h3 className="text-sm font-medium text-gray-900 mb-4">{activeCategory}</h3>
-            <div className="space-y-3">
+          <div className="flex-1 p-3 sm:p-4 overflow-y-auto">
+            <h3 className="text-sm sm:text-base font-medium text-gray-900 mb-3 sm:mb-4">{activeCategory}</h3>
+            <div className="space-y-2 sm:space-y-3">
               {activeCategory && filterOptions[activeCategory]?.length > 0 ? (
                 filterOptions[activeCategory].map((option) => (
-                  <label key={option} className="flex items-center space-x-3 cursor-pointer">
+                  <label key={option} className="flex items-center space-x-2 sm:space-x-3 cursor-pointer py-1">
                     <input
                       type="checkbox"
                       checked={selectedFilters[activeCategory]?.includes(option) || false}
                       onChange={() => handleFilterToggle(activeCategory, option)}
-                      className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
+                      className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
                     />
-                    <span className="text-sm text-gray-700">{option}</span>
+                    <span className="text-xs sm:text-sm text-gray-700">{option}</span>
                   </label>
                 ))
               ) : (
-                <div className="text-center text-gray-500 text-sm py-8">
+                <div className="text-center text-gray-500 text-xs sm:text-sm py-8">
                   {activeCategory ? 'No options available' : 'Select a filter category'}
                 </div>
               )}
@@ -285,16 +348,16 @@ const FilterModal = ({
         </div>
 
         {/* Fixed Footer */}
-        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between p-4 border-t border-gray-200 bg-white">
+        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between p-3 sm:p-4 border-t border-gray-200 bg-white">
           <button
             onClick={handleClearAll}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            className="px-3 sm:px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-xs sm:text-sm font-medium hover:bg-gray-100 transition-colors"
           >
             CLEAR ALL
           </button>
           <button
             onClick={handleApplyFilters}
-            className="px-4 py-2 bg-gray-800 text-white rounded-md text-sm font-medium hover:bg-gray-900 transition-colors"
+            className="px-3 sm:px-4 py-2 bg-gray-800 text-white rounded-md text-xs sm:text-sm font-medium hover:bg-gray-900 transition-colors"
           >
             APPLY FILTERS
           </button>

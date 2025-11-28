@@ -75,10 +75,10 @@ const Hero = () => {
   // Show loading state
   if (loading) {
     return (
-      <section className="relative w-full min-h-screen bg-gray-200 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading banners...</p>
+      <section className="relative w-full min-h-screen sm:min-h-[600px] md:min-h-[700px] lg:min-h-screen bg-gray-200 flex items-center justify-center">
+        <div className="text-center px-4">
+          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-orange-500 mx-auto mb-3 sm:mb-4"></div>
+          <p className="text-gray-600 text-sm sm:text-base">Loading banners...</p>
         </div>
       </section>
     );
@@ -89,23 +89,23 @@ const Hero = () => {
   // Don't render if no slides
   if (!slides || slides.length === 0) {
     return (
-      <section className="relative w-full min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600">No banners available</p>
+      <section className="relative w-full min-h-screen sm:min-h-[600px] md:min-h-[700px] lg:min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center px-4">
+          <p className="text-gray-600 text-sm sm:text-base">No banners available</p>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="relative w-full min-h-screen">
+    <section className="relative w-full min-h-screen sm:min-h-[600px] md:min-h-[700px] lg:min-h-screen">
       <AnimatePresence mode="popLayout">
         <motion.img
           key={slides[currentSlide]?.id || currentSlide}
           src={slides[currentSlide]?.image || maahiBg}
           alt={slides[currentSlide]?.bannerName || `Banner ${currentSlide + 1}`}
           className="w-full h-auto object-cover absolute inset-0"
-          style={{ minHeight: '100vh' }}
+          style={{ minHeight: '100vh', objectPosition: 'center' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -120,35 +120,35 @@ const Hero = () => {
       {/* Dark overlay to make images darker */}
       <div className="absolute inset-0 bg-black/40"></div>
 
-      {/* Promotional Banner Overlay - Single Row Layout */}
-      <div className="absolute bottom-8 left-8 right-8 z-10">
-        <div className="flex items-center justify-between">
+      {/* Promotional Banner Overlay - Responsive Layout */}
+      <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 md:bottom-8 md:left-8 md:right-8 z-10">
+        <div className="flex flex-col sm:flex-row sm:items-end lg:items-center sm:justify-between gap-4 sm:gap-6 md:gap-8">
           {/* Left Content */}
-          <div className="flex-1">
-            <h2 className="text-sm lg:text-m font-light text-white mb-2">
+          <div className="flex-1 w-full sm:w-auto">
+            <h2 className="text-xs sm:text-sm md:text-base lg:text-lg font-light text-white mb-1 sm:mb-2">
               Celebrate Every
             </h2>
-            <div className="text-3xl lg:text-4xl font-bold mb-4">
+            <div className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-2 sm:mb-3 md:mb-4">
               <span className="text-white">#</span>
               <span className="text-orange-400">shades</span>
               <span className="text-white">of</span>
               <span className="text-orange-400">you</span>
             </div>
-            <p className="text-white/90 text-lg lg:text-xl font-light max-w-2xl leading-relaxed">
+            <p className="text-white/90 text-sm sm:text-base md:text-lg lg:text-xl font-light max-w-full sm:max-w-lg md:max-w-xl lg:max-w-2xl leading-relaxed">
               Discover timeless elegance crafted for the modern Indian woman. From festive celebrations to everyday confidence.
             </p>
           </div>
           
           {/* Right Navigation */}
           {slides.length > 1 && (
-            <div className="flex items-center space-x-1 ml-8">
+            <div className="flex items-center justify-center sm:justify-end space-x-1 sm:space-x-1.5 md:space-x-2 sm:ml-4 md:ml-8">
               {slides.map((_, index) => (
                 <button
                   key={index}
                   className={`transition-all duration-300 ${
                     index === currentSlide 
-                      ? 'w-8 h-1 bg-white' 
-                      : 'w-4 h-1 bg-white/50 hover:bg-white/75'
+                      ? 'w-6 h-0.5 sm:w-8 sm:h-1 bg-white' 
+                      : 'w-3 h-0.5 sm:w-4 sm:h-1 bg-white/50 hover:bg-white/75'
                   }`}
                   onClick={() => setCurrentSlide(index)}
                   aria-label={`Go to slide ${index + 1}`}

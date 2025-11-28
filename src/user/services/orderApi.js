@@ -55,18 +55,36 @@ export const orderApi = {
   },
 
   /**
-   * Verify payment for an order
+   * Verify payment for an order (Nanokart Payment API)
    * @param {Object} paymentData - Payment verification data
+   * @param {string} paymentData.merchantTransactionId - Nanokart merchant transaction ID
    * @returns {Promise} API response with payment status
    */
   verifyPayment: async (paymentData) => {
     try {
-      console.log('💳 Verifying payment:', paymentData);
+      console.log('💳 Verifying payment with Nanokart API:', paymentData);
       const response = await apiService.post('/user/order/verify-payment', paymentData);
       console.log('✅ Payment verified successfully:', response);
       return response;
     } catch (error) {
       console.error('❌ Error verifying payment:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Check payment status (alternative endpoint)
+   * @param {string} merchantTransactionId - Nanokart merchant transaction ID
+   * @returns {Promise} API response with payment status
+   */
+  checkPaymentStatus: async (merchantTransactionId) => {
+    try {
+      console.log('💳 Checking payment status:', merchantTransactionId);
+      const response = await apiService.get(`/payment/status/${merchantTransactionId}`);
+      console.log('✅ Payment status checked:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Error checking payment status:', error);
       throw error;
     }
   },

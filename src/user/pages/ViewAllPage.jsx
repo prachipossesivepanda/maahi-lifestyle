@@ -8,6 +8,7 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { homePageApi } from "../services/homePageApi";
 import filterApi from "../services/filterApi";
 import { apiService } from "../services/apiConnector";
+import { X } from "lucide-react";
 
 const ViewAllPage = () => {
   const { isInWishlist, toggle } = useWishlist();
@@ -17,7 +18,8 @@ const ViewAllPage = () => {
   const searchParams = new URLSearchParams(location.search);
   
   const [isLoading, setIsLoading] = useState(true);
-  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isDesktopSortOpen, setIsDesktopSortOpen] = useState(false);
+  const [isMobileSortSheetOpen, setIsMobileSortSheetOpen] = useState(false);
   const [selectedSort, setSelectedSort] = useState("Select Sorting Options");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [sortedProducts, setSortedProducts] = useState([]);
@@ -31,7 +33,25 @@ const ViewAllPage = () => {
   const [brandData, setBrandData] = useState(null);
   const [campaignData, setCampaignData] = useState(null);
   const sortRef = useRef(null);
-  const filterButtonRef = useRef(null);
+  const desktopFilterButtonRef = useRef(null);
+  const mobileFilterButtonRef = useRef(null);
+  const [isMobileView, setIsMobileView] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < 1024;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleResize = () => {
+      setIsMobileView(window.innerWidth < 1024);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Flow detection system with memoization
   const currentFlow = React.useMemo(() => {
@@ -478,14 +498,17 @@ const ViewAllPage = () => {
 
   // Close sort dropdown on outside click
   useEffect(() => {
+    if (!isDesktopSortOpen) return;
+
     const handleClickOutside = (event) => {
       if (sortRef.current && !sortRef.current.contains(event.target)) {
-        setIsSortOpen(false);
+        setIsDesktopSortOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isDesktopSortOpen]);
 
   // Close filter modal on outside click
   useEffect(() => {
@@ -512,7 +535,8 @@ const ViewAllPage = () => {
 
   const onSelectSort = (option) => {
     setSelectedSort(option);
-    setIsSortOpen(false);
+    setIsDesktopSortOpen(false);
+    setIsMobileSortSheetOpen(false);
     
     // Apply sorting using the applyFilters function
     applyFilters();
@@ -520,6 +544,8 @@ const ViewAllPage = () => {
 
   const handleFilterClick = () => {
     setIsFilterModalOpen(true);
+    setIsDesktopSortOpen(false);
+    setIsMobileSortSheetOpen(false);
   };
 
   const handleFilterClose = () => {
@@ -683,9 +709,92 @@ const ViewAllPage = () => {
     });
   }, []);
 
+  const renderProductCard = (product, className = "") => (
+    <ProductCard
+      key={product.id}
+      id={product.id}
+      image={product.primaryImage || product.image}
+      primaryImage={product.primaryImage}
+      secondaryImage={product.secondaryImage}
+      name={product.name}
+      category={product.category}
+      price={product.price}
+      mrp={product.originalPrice}
+      discount={product.discount}
+      rating={product.rating}
+      color={product.color || 'default'}
+      className={className}
+      isWishlisted={isInWishlist({ id: product.id, color: product.color || 'default' })}
+      onWishlistToggle={() => handleWishlistToggle({ 
+        id: product.id, 
+        color: product.color || 'default',
+        image: product.primaryImage || product.image, 
+        name: product.name, 
+        category: product.category, 
+        price: product.price, 
+        originalPrice: product.originalPrice, 
+        discount: product.discount, 
+        rating: product.rating 
+      })}
+    />
+  );
+
   return (
     <Layout>
-      <div className="pt-24 min-h-screen px-8 bg-white">
+      <div className="bg-white min-h-screen">
+        {/* Mobile Layout */}
+        <div className="lg:hidden flex flex-col min-h-screen pt-24 pb-24">
+          <div className="flex-1 overflow-y-auto pb-24">
+            <div className="px-4">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                {sectionData?.title ? "Our Collection" : "All Products"}
+              </p>
+              <h1 className="mt-2 text-2xl font-semibold text-gray-900">
+                {sectionData?.title || "All Products"}
+              </h1>
+              {sectionData?.subtitle && (
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                  {sectionData.subtitle}
+                </p>
+              )}
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-600">
+                Showing <span className="font-semibold text-gray-900">{filteredProducts.length}</span> products
+              </div>
+            </div>
+
+            {error && (
+              <div className="px-4 mt-4">
+                <div className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-600">
+                  {error}
+                </div>
+              </div>
+            )}
+
+            {isLoading ? (
+              <div className="flex justify-center items-center py-20">
+                <div className="text-center">
+                  <div className="animate-spin h-10 w-10 border-b-2 border-gray-900 mx-auto mb-3"></div>
+                  <p className="text-sm text-gray-600">Loading products...</p>
+                </div>
+              </div>
+            ) : (
+              <div className="px-4 mt-6 pb-8 space-y-5">
+                {filteredProducts.length > 0 ? (
+                  filteredProducts.map((product) =>
+                    renderProductCard(product, " border border-gray-200 shadow-[0_6px_20px_rgba(0,0,0,0.04)]")
+                  )
+                ) : (
+                  <div className="py-12 text-center text-sm text-gray-500 border border-dashed border-gray-200 rounded-xl">
+                    No products found. Try adjusting your filters.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Layout */}
+        <div className="hidden lg:block pt-24 min-h-screen px-8">
         {/* Breadcrumbs Section */}
         <div className="bg-white py-4">
           <div className="container mx-auto px-6">
@@ -700,6 +809,8 @@ const ViewAllPage = () => {
             </nav>
           </div>
         </div>
+
+
 
         {/* Page Title */}
         <div className="bg-white py-6">
@@ -726,7 +837,7 @@ const ViewAllPage = () => {
             {/* Top row with FILTER button and Sort dropdown */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
               <button 
-                ref={filterButtonRef}
+                ref={desktopFilterButtonRef}
                 onClick={handleFilterClick}
                 className="px-4 py-2 bg-[#D2691E] text-white text-sm font-medium hover:bg-orange-600 transition-colors flex items-center gap-2"
               >
@@ -734,6 +845,7 @@ const ViewAllPage = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
                 FILTER
+
               </button>
             
               <div className="flex items-center gap-2">
@@ -741,7 +853,7 @@ const ViewAllPage = () => {
                   <button
                     type="button"
                     className="flex items-center gap-1 px-2 py-2 border border-[#D2691E] text-sm bg-white hover:bg-gray-50"
-                    onClick={() => setIsSortOpen((v) => !v)}
+                    onClick={() => setIsDesktopSortOpen((v) => !v)}
                   >
                     <img src="/assets/user/sort.svg" alt="sort" className="w-6 h-6" />
                     <span className="whitespace-nowrap">{selectedSort}</span>
@@ -750,7 +862,7 @@ const ViewAllPage = () => {
                     </svg>
                   </button>
 
-                  {isSortOpen && (
+                  {isDesktopSortOpen && (
                     <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-10">
                       <ul className="py-1 text-sm text-gray-700">
                         {sortOptions.map((opt) => (
@@ -841,39 +953,77 @@ const ViewAllPage = () => {
             ) : (
               /* Product grid - responsive grid (3 cards per row for desktop, 2 for tablet, 1 for mobile) */
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mt-6">
-                {filteredProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    id={product.id}
-                    image={product.primaryImage || product.image}
-                    primaryImage={product.primaryImage}
-                    secondaryImage={product.secondaryImage}
-                    name={product.name}
-                    category={product.category}
-                    price={product.price}
-                    mrp={product.originalPrice}
-                    discount={product.discount}
-                    rating={product.rating}
-                    color={product.color || 'default'}
-                    isWishlisted={isInWishlist({ id: product.id, color: product.color || 'default' })}
-                    onWishlistToggle={() => handleWishlistToggle({ 
-                      id: product.id, 
-                      color: product.color || 'default',
-                      image: product.primaryImage || product.image, 
-                      name: product.name, 
-                      category: product.category, 
-                      price: product.price, 
-                      originalPrice: product.originalPrice, 
-                      discount: product.discount, 
-                      rating: product.rating 
-                    })}
-                  />
-                ))}
+                {filteredProducts.map((product) => renderProductCard(product))}
               </div>
             )}
           </div>
         </div>
+        </div>
       </div>
+
+      {/* Mobile Action Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white shadow-[0_-6px_16px_rgba(0,0,0,0.08)]">
+        <div className="flex items-center">
+          <button
+            ref={mobileFilterButtonRef}
+            onClick={handleFilterClick}
+            className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-900"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            Filter
+          </button>
+          <div className="w-px h-8 bg-gray-200" />
+          <button
+            onClick={() => {
+              setIsMobileSortSheetOpen(true);
+              setIsDesktopSortOpen(false);
+            }}
+            className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-900"
+          >
+            <img src="/assets/user/sort.svg" alt="sort" className="w-5 h-5" />
+            Sort
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Sort Sheet */}
+      {isMobileSortSheetOpen && (
+        <div className="lg:hidden fixed inset-0 z-50">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setIsMobileSortSheetOpen(false)}
+          />
+          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 pb-8 space-y-4 shadow-[0_-12px_32px_rgba(0,0,0,0.15)]">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-gray-900">Sort By</h3>
+              <button
+                onClick={() => setIsMobileSortSheetOpen(false)}
+                className="p-2 rounded-full hover:bg-gray-100"
+                aria-label="Close sort options"
+              >
+                <X className="w-5 h-5 text-gray-600" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              {sortOptions.map((opt) => (
+                <button
+                  key={opt}
+                  onClick={() => onSelectSort(opt)}
+                  className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                    selectedSort === opt
+                      ? "border-gray-900 text-gray-900 font-medium bg-gray-50"
+                      : "border-gray-200 text-gray-700 hover:border-gray-400"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Filter Modal */}
       {console.log('🔍 ViewAllPage: Passing to FilterModal:', { 
@@ -885,7 +1035,7 @@ const ViewAllPage = () => {
       <FilterModal 
         open={isFilterModalOpen} 
         onClose={handleFilterClose}
-        buttonRef={filterButtonRef}
+        buttonRef={isMobileView ? mobileFilterButtonRef : desktopFilterButtonRef}
         filters={filters}
         activeFilters={activeFilters}
         onFilterChange={handleFilterChange}
